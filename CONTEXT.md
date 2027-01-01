@@ -13,7 +13,7 @@ Run the G1 humanoid fine-tuning demonstration on the Windows machine. Evaluate t
 - Use the Windows machine only. Do not use WSL, a Mac, another computer, or files copied from another machine.
 - Follow the supplied guide and [PLAN.md](./PLAN.md) closely. Do not change commands, versions, task, physics, evaluation, training settings, test conditions, or outputs to make a run easier, faster, or appear successful.
 - The G1 training change from the guide is `lin_vel_x=[0.0,3.0]`, while retaining the original practice range. The test before and after training must stay identical.
-- Keep `physics=physx` as required by the guide. The pinned G1 config currently defaults to Newton; resolve the intended PhysX override from the pinned source or guide before creating the local scripts. Do not guess or silently edit the task config.
+- Keep the guide's exact `physics=physx` selector. The pinned G1 config defaults to Newton but exposes a PhysX automatic selector: it selects Isaac Sim PhysX when Kit is required and configured OvPhysX for kit-less runs. Verify which backend the actual run resolves to; do not guess or silently edit the task config.
 - Use the documented `ROBOTS=1024` fallback only after an observed out-of-memory failure. Record it; do not make additional unlisted reductions.
 - If a command fails, preserve its log/error and mark the step **Failed**. Do not change settings and rerun just to get a passing result.
 - Track each plan item as **Not started**, **In progress**, **Complete**, or **Failed**. Mark **Complete** only after its pass condition is verified.
@@ -53,7 +53,8 @@ The planning repo currently has the G1 plan and context committed on `G1-Fine-Tu
   - i4h physics simulation: `fbbf6cf84f4babd663cae0b77aa2d46e5d02acaf`
   - i4h sensor simulation: `25ed548696dd1a69b51eba63fe34be8c48ce6635`
   - i4h digital twin: `d9b6e1736048a98da85e525716649ac7d1eacd6c`
-- The G1 task ID is `Isaac-Velocity-Flat-G1`. Its pinned flat config starts with `lin_vel_x=(0.0, 1.0)` and sets `self.sim.physics.default` to `newton_mjwarp`.
+- The G1 task ID is `Isaac-Velocity-Flat-G1`. Its pinned flat config starts with `lin_vel_x=(0.0, 1.0)` and defaults to `newton_mjwarp`; it also exposes `physics=physx` through `PhysxAutoCfg` with Isaac Sim PhysX and OvPhysX options. The pinned backend docs describe how the automatic selector resolves.
+- Pinned Isaac Lab RL docs describe `--checkpoint pretrained` for published task/backend checkpoints. The resolver caches RSL-RL checkpoint files under `.pretrained_checkpoints/rsl_rl/` as `<task>_<physics>_<renderer>_rsl_rl.pt`, matching the guide's PhysX checkpoint search. The generated source matrix does not check the live asset store, so availability of the exact G1 PhysX artifact must be checked during the prescribed baseline evaluation.
 - The repo README documents Ubuntu 22.04/24.04 and a 16 GB VRAM minimum. This host has 10 GB. The Isaac Lab release has Windows instructions, but this does not establish that the full i4h setup and the G1 workflow work natively on Windows.
 - The i4h `setup.sh` uses Bash and defaults to syncing all declared project environments. It has not been run. The third-party source checkouts are read-only source snapshots; official setup patches, Python environments, simulator packages, checkpoints, and model assets have not been installed or downloaded.
 
@@ -61,11 +62,11 @@ The planning repo currently has the G1 plan and context committed on `G1-Fine-Tu
 
 Completed: Windows configuration checks, exact i4h release checkout, pinned source checkout verification, and read-only source inspection.
 
-In progress: establish whether the pinned simulator/trainer, G1 PhysX configuration, checkpoint evaluation, and video generation have a Windows-native route. i4h documents Ubuntu hosts, and this GPU is below its stated 16 GB minimum.
+In progress: establish whether the pinned simulator/trainer, G1 PhysX runtime resolution, checkpoint retrieval, evaluation, and video generation have a Windows-native route. The `physics=physx` selector syntax and `--checkpoint pretrained` cache pattern are confirmed in source, but runtime backend resolution and live asset availability are not tested. i4h documents Ubuntu hosts, and this GPU is below its stated 16 GB minimum.
 
 Not started: local kit creation, dependency setup, simulator launch, pretrained baseline evaluation, training, after evaluation, video recording, and comparison.
 
-The original `robot-learning-kit.zip` is not present on this Windows machine, and it must not be copied from another machine. Recreate only what the guide specifies using local files. Before building scripts, establish the exact G1 PhysX override, pretrained checkpoint source, evaluation arguments/metric, and training distribution from the guide or pinned source. If any required detail is unavailable, record the blocker rather than guessing.
+The original `robot-learning-kit.zip` is not present on this Windows machine, and it must not be copied from another machine. Recreate only what the guide specifies using local files. Before building scripts, establish the evaluation arguments/metric and training distribution from the guide or pinned source. During the prescribed baseline, verify whether `--checkpoint pretrained` can retrieve the G1 PhysX artifact. If any required detail is unavailable, record the blocker rather than guessing.
 
 ## Next action
 

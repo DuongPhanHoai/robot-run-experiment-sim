@@ -38,9 +38,9 @@ The original instructions target Ubuntu and Bash. This plan honors the request t
 | Windows long paths | Isaac Lab Windows docs require `LongPathsEnabled=1` before cloning | **Not started** | Checked value is `0`. No registry or machine setting has been changed. The source clones are already present; follow the Windows prerequisite before further setup. |
 | Local demo kit | Create under `D:\Robot\robot-learning\kit` from this guide | **Not started** | The original `robot-learning-kit.zip` is not available on this Windows machine, and the user requires starting here without copying from a Mac or other machine. The precise script/checkpoint details still need to be established from the guide and pinned sources. |
 | G1 task | `Isaac-Velocity-Flat-G1` | **Complete** | Task ID and base configuration found in the pinned Isaac Lab source. |
-| G1 physics backend | PhysX, as required by the guide | **In progress** | Pinned G1 flat config explicitly sets `self.sim.physics.default` to `newton_mjwarp`. The intended PhysX override for this task must be established before making the local kit; do not silently alter the config. |
+| G1 physics backend | Guide selector `physics=physx` | **In progress** | Pinned G1 config defaults to `newton_mjwarp` but exposes `physx=PhysxAutoCfg(isaacsim_physx=..., ovphysx=...)`. The pinned docs confirm `physics=physx` is an automatic selector: Isaac Sim PhysX when Kit is required, otherwise configured OvPhysX. Keep the guide's exact selector; runtime resolution still needs verification. |
 | G1 training range | `lin_vel_x=[0.0, 3.0]` | **In progress** | Pinned flat task starts at `(0.0, 1.0)`. The guide specifies the extended range and keeping old cases in practice, but the unavailable kit leaves the exact mixed distribution and training settings unresolved. |
-| Pretrained checkpoints and exact evaluation settings | As used by the supplied kit | **Not started** | The kit is unavailable here. Exact checkpoint file/source, evaluation arguments, and success metric have not yet been established from the supplied guide and pinned sources. |
+| Pretrained checkpoints and exact evaluation settings | `--checkpoint pretrained` for the G1 task/backend, as used by the kit | **In progress** | Pinned resolver confirms downloads are cached under `.pretrained_checkpoints/rsl_rl/` using the filename pattern `<task>_<physics>_<renderer>_rsl_rl.pt`; this matches the guide's local PhysX checkpoint search. The published asset's live availability, renderer suffix, evaluation arguments, and success metric remain unverified. |
 | Expected G1 clip | `kit/g1/compare/g1_before_after.mp4` | **Not started** | Expected output path from the guide. |
 
 ## Repository and task source scan (read-only)
@@ -50,7 +50,7 @@ The original instructions target Ubuntu and Bash. This plan honors the request t
 | Source checkout | Verified commit | What it supplies / scan result |
 | --- | --- | --- |
 | `i4h-workflows` | `4759a588f5d948ee5868a63b597c268861009e85` (`v0.10.0`) | README describes i4h clinical workflows and the setup stack. It lists Ubuntu 22.04/24.04 and a 16 GB VRAM minimum; its workflow catalog is not the exact G1 velocity-run demo in this guide. |
-| `IsaacLab-0e073af` | `0e073af84d22439a71dcbb5078d37e354673c058` | Contains the matching generic G1 RL task. G1 flat task is registered as `Isaac-Velocity-Flat-G1`, starts with `lin_vel_x=(0.0, 1.0)`, and sets the default backend to Newton MJWarp. |
+| `IsaacLab-0e073af` | `0e073af84d22439a71dcbb5078d37e354673c058` | Contains the matching generic G1 RL task. G1 flat task is registered as `Isaac-Velocity-Flat-G1`, starts with `lin_vel_x=(0.0, 1.0)`, and defaults to Newton MJWarp. It also exposes the `physx` automatic selector with Isaac Sim PhysX and OvPhysX choices. |
 | `IsaacLab-Arena-67f5b19` | `67f5b19fd604859fecbe1aa91a6361b815e80f5c` | i4h's Isaac Lab workflow runtime dependency. |
 | `leisaac-cd61a20` | `cd61a20c75f7b72c347538089602201349af6dc8` | Pinned LeIsaac source dependency. |
 | `i4h-physics-simulation` | `fbbf6cf84f4babd663cae0b77aa2d46e5d02acaf` | i4h numerical/physics simulation source dependency. |
@@ -59,9 +59,13 @@ The original instructions target Ubuntu and Bash. This plan honors the request t
 
 The repo's `setup.sh` defaults to syncing every declared project environment and the third-party setup contains source patches in addition to checkouts. Keep following the guide's full setup if a Windows-compatible route is established; do not prune projects to make the install easier. The i4h repo documents Ubuntu hosts, while the user's run target is Windows, so the exact native Windows path remains an unresolved compatibility gate.
 
+Pinned Isaac Lab docs define `physics=physx` as an automatic PhysX-family selector. It resolves to Isaac Sim PhysX when the runtime needs Kit and to OvPhysX for a configured kit-less run. The RL docs define `--checkpoint pretrained` as a remote published-checkpoint selector for supported core task/backend combinations. The resolver caches backend-aware RSL-RL files under `.pretrained_checkpoints/rsl_rl/` as `<task>_<physics>_<renderer>_rsl_rl.pt`. The docs warn that their generated matrix does not verify which files are currently published, so the exact G1 PhysX asset must be checked during the prescribed baseline evaluation.
+
 Task source locations for audit:
 
 - G1 registration/config: `D:\Robot\isaac-for-healthcare\third_party\IsaacLab-0e073af\source\isaaclab_tasks\isaaclab_tasks\core\velocity\config\g1\__init__.py` and `flat_env_cfg.py`.
+- Physics selector docs: `D:\Robot\isaac-for-healthcare\third_party\IsaacLab-0e073af\docs\source\concepts\backends_and_presets.rst` and `concepts\physics-backends\physx.rst`.
+- Checkpoint selector docs and resolver: `D:\Robot\isaac-for-healthcare\third_party\IsaacLab-0e073af\docs\source\concepts\reinforcement_learning.rst` and `source\isaaclab_rl\isaaclab_rl\utils\pretrained_checkpoint.py`.
 
 ## Working locations and command roots
 
@@ -78,7 +82,7 @@ Do not run `./setup.sh` from the planning workspace or the kit directory. It bel
 
 ## Compatibility gate
 
-**Status: In progress.** The source review established that i4h v0.10.0 documents Ubuntu 22.04/24.04, not Windows, and lists 16 GB VRAM as the Isaac Sim minimum. Its setup flow is Bash and syncs every declared environment by default. Isaac Lab 3.0 documentation lists Windows 11 x64 support, but that does not establish that the full i4h setup, G1's Newton/PhysX task configuration, or the unavailable custom kit works unchanged on Windows. This host has 10 GB VRAM. No dependencies have been installed and no compatibility command has been attempted.
+**Status: In progress.** The source review established that i4h v0.10.0 documents Ubuntu 22.04/24.04, not Windows, and lists 16 GB VRAM as the Isaac Sim minimum. Its setup flow is Bash and syncs every declared environment by default. Isaac Lab 3.0 supports the guide's `physics=physx` selector and has Windows instructions, but this does not establish that the full i4h setup, checkpoint asset, and G1 video/evaluation workflow work unchanged on Windows. This host has 10 GB VRAM. No dependencies have been installed and no compatibility command has been attempted.
 
 Before large downloads, establish a Windows-native route for the pinned simulator, task trainer, pretrained checkpoint retrieval, evaluation, and video generation. Use Git for Windows Bash only for scripts whose commands, dependencies, and paths are compatible with Windows. If the kit's orchestration needs a PowerShell translation, preserve command order, arguments, environment values, settings, and effects. Do not silently switch to WSL, alter the release pin, change task/backend settings, or start a Linux-only setup. If the source and exact guide cannot establish the required behavior, keep the dependent step **Not started**; if an approved compatibility attempt fails, mark it **Failed** and record the blocker.
 
@@ -139,11 +143,11 @@ git -C .\third_party\IsaacLab-0e073af rev-parse HEAD
 5. Implement the local orchestration so it runs the same steps and writes the guide's logs and comparison videos. Use Windows-compatible shell/PowerShell syntax only as an execution translation; preserve command order, settings, and effects.
 6. Keep the whole-demo working directory at `D:\Robot\robot-learning\kit`. For step-by-step runs, use `D:\Robot\robot-learning\kit\g1`.
 
-**Pass condition:** The local G1 folder contains scripts implementing the documented sequence, every non-obvious setting has a pinned-source reference, and the Windows execution commands are documented. Before creating scripts, establish the G1 PhysX override, exact pretrained checkpoint source, and evaluation arguments/metric from the supplied guide or pinned source. If a value is unavailable, do not invent it; record the blocker and stop before running the demo.
+**Pass condition:** The local G1 folder contains scripts implementing the documented sequence, every non-obvious setting has a pinned-source reference, and the Windows execution commands are documented. The guide's `physics=physx` and `pretrained` selectors and local checkpoint cache pattern are confirmed in pinned source. Before creating scripts, establish the measurement test arguments/metric and training distribution from the supplied guide or pinned source. Check the remote checkpoint during the prescribed baseline evaluation; if unavailable, record the error and do not substitute another checkpoint.
 
 ### 4. Resolve Windows setup compatibility before installing dependencies
 
-**Status: In progress — pinned source and setup scripts inspected; Windows support and the G1 PhysX path remain unresolved.**
+**Status: In progress — pinned source and setup scripts inspected; Windows support and runtime backend resolution remain unresolved.**
 
 1. **Done for source review:** from `D:\Robot\isaac-for-healthcare`, inspected the tagged README, `setup.sh`, third-party pins, and relevant Isaac Lab task configs. The repository documents Ubuntu 22.04/24.04 only; its setup defaults to syncing all component environments and applies source patches.
 2. **Not run:** do not execute the full `./setup.sh` until the native Windows path is established. Do not prune or replace setup components to save time, disk, or downloads.
