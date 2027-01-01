@@ -36,7 +36,7 @@ The original instructions target Ubuntu and Bash. This plan honors the request t
 | Python | Setup-managed Python 3.11/3.12 | **Not started** | No usable Python installation found; `python` and `python3` resolve only to WindowsApps aliases. The repo says `uv` installs per-project Python versions. |
 | Git Bash | `C:\dev\Git\bin\bash.exe` | **Complete** | Present, but Bash availability alone does not make Linux-only setup work on Windows. |
 | Windows long paths | Isaac Lab Windows docs require `LongPathsEnabled=1` before cloning | **Not started** | Checked value is `0`. No registry or machine setting has been changed. The source clones are already present; follow the Windows prerequisite before further setup. |
-| Local demo kit | Create under `D:\Robot\robot-learning\kit` from this guide | **Not started** | The original `robot-learning-kit.zip` is not available on this Windows machine, and the user requires starting here without copying from a Mac or other machine. The precise script/checkpoint details still need to be established from the guide and pinned sources. |
+| Local demo kit | Create under `D:\Robot\robot-learning\kit` from this guide | **Failed** | The original `robot-learning-kit.zip` is not available on this Windows machine, and the user requires starting here without copying from another machine. The guide names `measure` and `video` modes but does not specify the exact test contract; the pinned task source does not define the missing kit script behavior. Do not invent the run speed/test conditions, measurement outputs, or video length. |
 | G1 task | `Isaac-Velocity-Flat-G1` | **Complete** | Task ID and base configuration found in the pinned Isaac Lab source. |
 | G1 physics backend | Guide selector `physics=physx` | **In progress** | Pinned G1 config defaults to `newton_mjwarp` but exposes `physx=PhysxAutoCfg(isaacsim_physx=..., ovphysx=...)`. The pinned docs confirm `physics=physx` is an automatic selector: Isaac Sim PhysX when Kit is required, otherwise configured OvPhysX. Keep the guide's exact selector; runtime resolution still needs verification. |
 | G1 training range | `lin_vel_x=[0.0, 3.0]` | **In progress** | Pinned flat task starts at `(0.0, 1.0)`. The guide specifies the extended range and keeping old cases in practice, but the unavailable kit leaves the exact mixed distribution and training settings unresolved. |
@@ -82,11 +82,11 @@ Do not run `./setup.sh` from the planning workspace or the kit directory. It bel
 
 ## Compatibility gate
 
-**Status: In progress.** The source review established that i4h v0.10.0 documents Ubuntu 22.04/24.04, not Windows, and lists 16 GB VRAM as the Isaac Sim minimum. Its setup flow is Bash and syncs every declared environment by default. Isaac Lab 3.0 supports the guide's `physics=physx` selector and has Windows instructions, but this does not establish that the full i4h setup, checkpoint asset, and G1 video/evaluation workflow work unchanged on Windows. This host has 10 GB VRAM. No dependencies have been installed and no compatibility command has been attempted.
+**Status: Failed.** The source review found no compliant native Windows path for the required full setup. i4h v0.10.0 documents Ubuntu 22.04/24.04, and its default `./setup.sh` syncs every project. That default includes `arena`, `tasks/openpi_pi0`, and `tools/mimic`, `tools/dataset`, `tools/cosmos`, and `tools/annotator`; their `pyproject.toml` files limit uv's supported resolution environments to Linux. Official uv documentation says the `environments` setting restricts supported platforms and excludes Windows when only Linux is listed. Skipping these projects would violate the plan's full-setup rule. No dependencies have been installed and no setup command has been attempted. Isaac Lab itself has Windows instructions, but that does not make the i4h full setup Windows-compatible. This host also has 10 GB VRAM against the i4h README's stated 16 GB minimum.
 
 Before large downloads, establish a Windows-native route for the pinned simulator, task trainer, pretrained checkpoint retrieval, evaluation, and video generation. Use Git for Windows Bash only for scripts whose commands, dependencies, and paths are compatible with Windows. If the kit's orchestration needs a PowerShell translation, preserve command order, arguments, environment values, settings, and effects. Do not silently switch to WSL, alter the release pin, change task/backend settings, or start a Linux-only setup. If the source and exact guide cannot establish the required behavior, keep the dependent step **Not started**; if an approved compatibility attempt fails, mark it **Failed** and record the blocker.
 
-Sources: [i4h v0.10.0 README](https://github.com/isaac-for-healthcare/i4h-workflows/blob/v0.10.0/README.md), [v0.10.0 release](https://github.com/isaac-for-healthcare/i4h-workflows/releases/tag/v0.10.0), [pinned third-party setup](https://github.com/isaac-for-healthcare/i4h-workflows/blob/v0.10.0/third_party/setup.sh), [Isaac Lab 3.0 installation](https://docs.nvidia.com/isaaclab/3.0/isaac-lab/installation).
+Sources: [i4h v0.10.0 README](https://github.com/isaac-for-healthcare/i4h-workflows/blob/v0.10.0/README.md), [v0.10.0 release](https://github.com/isaac-for-healthcare/i4h-workflows/releases/tag/v0.10.0), [pinned third-party setup](https://github.com/isaac-for-healthcare/i4h-workflows/blob/v0.10.0/third_party/setup.sh), [Isaac Lab 3.0 installation](https://docs.nvidia.com/isaaclab/3.0/isaac-lab/installation), [uv platform environment settings](https://docs.astral.sh/uv/reference/settings/#environments).
 
 ## Execution rule: follow the plan and supplied guide
 
@@ -134,12 +134,12 @@ git -C .\third_party\IsaacLab-0e073af rev-parse HEAD
 
 ### 3. Create the local Windows demo kit from the supplied procedure
 
-**Status: Not started**
+**Status: Failed — the supplied guide and pinned source do not define the exact G1 measurement-test contract needed to recreate `ev.sh`.**
 
 1. Create `D:\Robot\robot-learning\kit\g1` on this Windows machine. All working files and generated outputs stay on this machine.
 2. Use the supplied guide as the specification for the local G1 scripts: `env`, `ev`, `train`, `compare`, and `run_all`. Preserve the same phase order, checkpoints, measurement/video modes, Physics setting, training range, and output paths.
 3. Find any values the guide does not state (such as the exact Isaac Lab task ID, pretrained checkpoint URL, or evaluation arguments) in the pinned Isaac Lab/i4h source and configuration. Record the source for each value.
-4. Do not invent a missing task, checkpoint, test condition, seed, or success criterion. If the exact intended value cannot be established from the supplied guide or pinned source, mark this step **Failed** with the missing detail and report it before continuing.
+4. Do not invent a missing task, checkpoint, test condition, seed, or success criterion. **Result:** the guide names `measure` and `video` modes but does not give the test command's velocity condition, episode/environment count, seed, measurement outputs, or video length. The original kit is unavailable on this Windows-only start, and those details are not defined by the pinned task source. Mark this step **Failed**; do not create a substitute evaluator or videos that only approximate the intended test.
 5. Implement the local orchestration so it runs the same steps and writes the guide's logs and comparison videos. Use Windows-compatible shell/PowerShell syntax only as an execution translation; preserve command order, settings, and effects.
 6. Keep the whole-demo working directory at `D:\Robot\robot-learning\kit`. For step-by-step runs, use `D:\Robot\robot-learning\kit\g1`.
 
@@ -147,15 +147,15 @@ git -C .\third_party\IsaacLab-0e073af rev-parse HEAD
 
 ### 4. Resolve Windows setup compatibility before installing dependencies
 
-**Status: In progress — pinned source and setup scripts inspected; Windows support and runtime backend resolution remain unresolved.**
+**Status: Failed — source review shows the required full i4h setup is Linux-only; no setup command was attempted.**
 
-1. **Done for source review:** from `D:\Robot\isaac-for-healthcare`, inspected the tagged README, `setup.sh`, third-party pins, and relevant Isaac Lab task configs. The repository documents Ubuntu 22.04/24.04 only; its setup defaults to syncing all component environments and applies source patches.
-2. **Not run:** do not execute the full `./setup.sh` until the native Windows path is established. Do not prune or replace setup components to save time, disk, or downloads.
-3. Determine whether Isaac Sim 6.2, the pinned Isaac Lab commit and task backends, the checkpoint downloader, and video path work on this native Windows host. Git Bash alone is not evidence of Linux dependency availability.
-4. If Windows requires a shell translation, keep command order, arguments, environment values, paths, and effects identical. Do not make a behavior-changing wrapper or config edit.
-5. Record any dependency that cannot run natively on Windows. If source review cannot establish an exact compatible path, stop here with the gate unresolved. If an approved compatibility attempt fails, mark it **Failed** and record the error before downloading the rest of the stack.
+1. **Done for source review:** inspected the tagged README, `setup.sh`, third-party pins, Isaac Lab task config, and every default setup project's platform declarations. The repo documents Ubuntu 22.04/24.04 only.
+2. The unmodified default setup includes `arena`, `tasks/openpi_pi0`, `tools/mimic`, `tools/dataset`, `tools/cosmos`, and `tools/annotator`. Their uv manifests constrain environments to Linux; uv's documented `environments` setting excludes platforms not listed.
+3. The guide requires the full `./setup.sh`, and this plan forbids pruning components. Therefore the required setup has no established native Windows route.
+4. Do not use `I4H_SETUP_PROJECTS` to omit Linux-only projects, alter manifests/locks, use WSL, or switch hosts. A shell translation cannot make these project environments Windows-compatible.
+5. No setup command was attempted and no dependencies were installed. If the required full setup gets an official Windows-compatible path later, reopen this gate and verify it before proceeding.
 
-**Pass condition:** A documented Windows-native dependency path exists for the G1 demo, including simulator, trainer, checkpoint evaluation, and video generation, with the guide's exact PhysX requirement. This condition is not met yet.
+**Pass condition:** A documented Windows-native dependency path exists for the full setup and G1 demo, including simulator, trainer, checkpoint evaluation, and video generation, with the guide's exact PhysX requirement. **Failed:** the required full setup declares Linux-only projects.
 
 ### 5. Install the required dependencies
 

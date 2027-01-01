@@ -57,17 +57,20 @@ The planning repo currently has the G1 plan and context committed on `G1-Fine-Tu
 - Pinned Isaac Lab RL docs describe `--checkpoint pretrained` for published task/backend checkpoints. The resolver caches RSL-RL checkpoint files under `.pretrained_checkpoints/rsl_rl/` as `<task>_<physics>_<renderer>_rsl_rl.pt`, matching the guide's PhysX checkpoint search. The generated source matrix does not check the live asset store, so availability of the exact G1 PhysX artifact must be checked during the prescribed baseline evaluation.
 - The repo README documents Ubuntu 22.04/24.04 and a 16 GB VRAM minimum. This host has 10 GB. The Isaac Lab release has Windows instructions, but this does not establish that the full i4h setup and the G1 workflow work natively on Windows.
 - The i4h `setup.sh` uses Bash and defaults to syncing all declared project environments. It has not been run. The third-party source checkouts are read-only source snapshots; official setup patches, Python environments, simulator packages, checkpoints, and model assets have not been installed or downloaded.
+- The full default setup is not compatible with the Windows host as configured: it includes `arena`, `tasks/openpi_pi0`, `tools/mimic`, `tools/dataset`, `tools/cosmos`, and `tools/annotator`, whose uv `environments` declarations list Linux only. uv documents that this setting limits the supported resolution platforms; excluding those projects would violate the full-setup rule. See [uv environment settings](https://docs.astral.sh/uv/reference/settings/#environments).
 
 ## Current status and blockers
 
-Completed: Windows configuration checks, exact i4h release checkout, pinned source checkout verification, and read-only source inspection.
+Completed: Windows configuration checks, exact i4h release checkout, pinned source checkout verification, and read-only source inspection. The source review also confirmed the guide's `physics=physx` selector and `--checkpoint pretrained` cache path pattern.
 
-In progress: establish whether the pinned simulator/trainer, G1 PhysX runtime resolution, checkpoint retrieval, evaluation, and video generation have a Windows-native route. The `physics=physx` selector syntax and `--checkpoint pretrained` cache pattern are confirmed in source, but runtime backend resolution and live asset availability are not tested. i4h documents Ubuntu hosts, and this GPU is below its stated 16 GB minimum.
+Failed, step 3: the guide and pinned task source do not specify the G1 `measure` test contract needed to reproduce the same before/after test. The original kit is unavailable on this Windows-only start; do not invent the target test conditions, metric, or video details.
 
-Not started: local kit creation, dependency setup, simulator launch, pretrained baseline evaluation, training, after evaluation, video recording, and comparison.
+Failed, step 4: the required full i4h setup includes projects whose uv manifests restrict supported environments to Linux. Do not use a project subset, change manifests, or switch hosts to bypass this.
 
-The original `robot-learning-kit.zip` is not present on this Windows machine, and it must not be copied from another machine. Recreate only what the guide specifies using local files. Before building scripts, establish the evaluation arguments/metric and training distribution from the guide or pinned source. During the prescribed baseline, verify whether `--checkpoint pretrained` can retrieve the G1 PhysX artifact. If any required detail is unavailable, record the blocker rather than guessing.
+Not started: dependency setup, simulator launch, pretrained baseline evaluation, training, after evaluation, video recording, and comparison. No local kit files have been created and no setup command has been attempted.
+
+The original `robot-learning-kit.zip` is not present on this Windows machine, and it must not be copied from another machine. The guide names `measure` and `video` modes but leaves their exact G1 test conditions, metrics, and recording arguments to the missing scripts. Keep this as a recorded blocker rather than creating a substitute test.
 
 ## Next action
 
-Continue the Windows compatibility and source review in [PLAN.md](./PLAN.md). Do not run `./setup.sh` or start a simulation until the compatibility gate passes and the unresolved G1 configuration/checkpoint details are established. Preserve all run logs and update status in the plan as work proceeds.
+The required full setup and exact G1 test cannot proceed under the current Windows-only and no-shortcut rules. Do not run `./setup.sh`, create substitute test scripts, or start a simulation. Keep [PLAN.md](./PLAN.md) and this file updated if new source evidence changes either blocker.
