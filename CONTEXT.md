@@ -1,0 +1,72 @@
+# Project Context
+
+Last updated: 2027-01-01
+
+This file gives future agents the verified project state and working rules. The detailed, status-tracked execution plan is [PLAN.md](./PLAN.md); keep both files in sync when project decisions change.
+
+## Objective and scope
+
+Run the G1 humanoid fine-tuning demonstration on the Windows machine. Evaluate the pretrained policy, train it on the specified running range while retaining its original practice, repeat the same test, and create the before/after comparison video. This project currently covers G1 only.
+
+## Working rules
+
+- Use the Windows machine only. Do not use WSL, a Mac, another computer, or files copied from another machine.
+- Follow the supplied guide and [PLAN.md](./PLAN.md) closely. Do not change commands, versions, task, physics, evaluation, training settings, test conditions, or outputs to make a run easier, faster, or appear successful.
+- The G1 training change from the guide is `lin_vel_x=[0.0,3.0]`, while retaining the original practice range. The test before and after training must stay identical.
+- Keep `physics=physx` as required by the guide. The pinned G1 config currently defaults to Newton; resolve the intended PhysX override from the pinned source or guide before creating the local scripts. Do not guess or silently edit the task config.
+- Use the documented `ROBOTS=1024` fallback only after an observed out-of-memory failure. Record it; do not make additional unlisted reductions.
+- If a command fails, preserve its log/error and mark the step **Failed**. Do not change settings and rerun just to get a passing result.
+- Track each plan item as **Not started**, **In progress**, **Complete**, or **Failed**. Mark **Complete** only after its pass condition is verified.
+- Work in the planning repository's `G1-Fine-Tune` branch for documentation and commits. Keep the i4h checkout on its pinned `v0.10.0` tag; do not move that dependency checkout to the planning branch.
+
+## Working directories and Git state
+
+- Planning repo: `D:\Robot\robot-run-experiment-sim`
+- Planning branch: `G1-Fine-Tune`, tracking `origin/G1-Fine-Tune`
+- i4h repo: `D:\Robot\isaac-for-healthcare`, tag `v0.10.0`, commit `4759a588f5d948ee5868a63b597c268861009e85`
+- Planned local G1 kit: `D:\Robot\robot-learning\kit`
+- Planned G1 working directory: `D:\Robot\robot-learning\kit\g1`
+- Whole-demo command runs from the kit root: `bash g1/run_all.sh 2>&1 | tee g1.log`
+- Expected comparison clip: `D:\Robot\robot-learning\kit\g1\compare\g1_before_after.mp4`
+
+The planning repo currently has the G1 plan and context committed on `G1-Fine-Tune`. The i4h repo is a separate dependency checkout and should remain pinned.
+
+## Verified machine state
+
+- Windows 11 Pro, build `26300`, AMD64
+- NVIDIA GeForce RTX 3080, 10,240 MiB VRAM
+- NVIDIA driver `616.64`; keep the installed driver unless a compatibility check provides a specific reason to change it
+- Latest recorded `nvidia-smi`: 1,217 MiB used, 9,023 MiB free; listed processes were desktop/GUI apps, with no simulator or training process
+- RAM: 31.9 GiB
+- Free space on `D:` after source checkouts: 109.3 GiB
+- Git for Windows `2.56.1`; Git Bash at `C:\dev\Git\bin\bash.exe`
+- `uv` is not installed/on PATH. `python` and `python3` resolve to WindowsApps aliases; no usable Python install was found.
+- Windows `LongPathsEnabled=0`. The pinned Isaac Lab Windows instructions say to enable long-path support before cloning. It has not been changed.
+
+## Repository and source findings
+
+- The i4h checkout is `i4h-workflows` tag `v0.10.0`, commit `4759a588f5d948ee5868a63b597c268861009e85`.
+- The pinned Isaac Lab source is commit `0e073af84d22439a71dcbb5078d37e354673c058` at `third_party\IsaacLab-0e073af`.
+- Other pinned source checkouts verified under `D:\Robot\isaac-for-healthcare\third_party`:
+  - IsaacLab-Arena: `67f5b19fd604859fecbe1aa91a6361b815e80f5c`
+  - LeIsaac: `cd61a20c75f7b72c347538089602201349af6dc8`
+  - i4h physics simulation: `fbbf6cf84f4babd663cae0b77aa2d46e5d02acaf`
+  - i4h sensor simulation: `25ed548696dd1a69b51eba63fe34be8c48ce6635`
+  - i4h digital twin: `d9b6e1736048a98da85e525716649ac7d1eacd6c`
+- The G1 task ID is `Isaac-Velocity-Flat-G1`. Its pinned flat config starts with `lin_vel_x=(0.0, 1.0)` and sets `self.sim.physics.default` to `newton_mjwarp`.
+- The repo README documents Ubuntu 22.04/24.04 and a 16 GB VRAM minimum. This host has 10 GB. The Isaac Lab release has Windows instructions, but this does not establish that the full i4h setup and the G1 workflow work natively on Windows.
+- The i4h `setup.sh` uses Bash and defaults to syncing all declared project environments. It has not been run. The third-party source checkouts are read-only source snapshots; official setup patches, Python environments, simulator packages, checkpoints, and model assets have not been installed or downloaded.
+
+## Current status and blockers
+
+Completed: Windows configuration checks, exact i4h release checkout, pinned source checkout verification, and read-only source inspection.
+
+In progress: establish whether the pinned simulator/trainer, G1 PhysX configuration, checkpoint evaluation, and video generation have a Windows-native route. i4h documents Ubuntu hosts, and this GPU is below its stated 16 GB minimum.
+
+Not started: local kit creation, dependency setup, simulator launch, pretrained baseline evaluation, training, after evaluation, video recording, and comparison.
+
+The original `robot-learning-kit.zip` is not present on this Windows machine, and it must not be copied from another machine. Recreate only what the guide specifies using local files. Before building scripts, establish the exact G1 PhysX override, pretrained checkpoint source, evaluation arguments/metric, and training distribution from the guide or pinned source. If any required detail is unavailable, record the blocker rather than guessing.
+
+## Next action
+
+Continue the Windows compatibility and source review in [PLAN.md](./PLAN.md). Do not run `./setup.sh` or start a simulation until the compatibility gate passes and the unresolved G1 configuration/checkpoint details are established. Preserve all run logs and update status in the plan as work proceeds.

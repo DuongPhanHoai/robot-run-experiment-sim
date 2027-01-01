@@ -1,5 +1,7 @@
 # Robot Skill Fine-Tuning Plan (Windows Host)
 
+Project-wide working context for future agents: [CONTEXT.md](./CONTEXT.md).
+
 ## Goal
 
 Use the Windows machine as the sole host to build and run the G1 demonstration from the procedure in this plan. Evaluate the pretrained policy, train on its weak spot while retaining the old practice cases, repeat the same evaluation, and make a side-by-side video.
