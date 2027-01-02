@@ -60,7 +60,7 @@
       </div>
 
       <h3 style="margin-top: 24px;">📹 Quick Comparison</h3>
-      <p>Side-by-side: Baseline (0-1 m/s) vs Fine-tuned (0-3 m/s)</p>
+      <p>Side-by-side: Baseline (0-1 m/s, <strong>before training — cannot walk</strong>) vs Fine-tuned (0-3 m/s, <strong>after training — walks stably</strong>)</p>
       <div class="video-wrapper">
         <video controls>
           <source src="g1_before_after_comparison.mp4" type="video/mp4">
@@ -76,15 +76,15 @@
       <h3>Individual Videos</h3>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0;">
         <div>
-          <h4>Before Training (Baseline)</h4>
-          <p>Velocity range: <code>lin_vel_x=[0.0, 1.0]</code> | 200 iterations</p>
+          <h4>Before Training — Cannot Walk</h4>
+          <p>Velocity range: <code>lin_vel_x=[0.0, 1.0]</code> | 200 iterations | Falls immediately</p>
           <video controls>
             <source src="g1_before_training.mp4" type="video/mp4">
           </video>
         </div>
         <div>
-          <h4>After Training (Fine-Tuned)</h4>
-          <p>Velocity range: <code>lin_vel_x=[0.0, 3.0]</code> | 1500 iterations (from baseline)</p>
+          <h4>After Training — Walks Stably</h4>
+          <p>Velocity range: <code>lin_vel_x=[0.0, 3.0]</code> | 1500 iterations (from baseline) | Walks at 3 m/s</p>
           <video controls>
             <source src="g1_after_training_final.mp4" type="video/mp4">
           </video>
