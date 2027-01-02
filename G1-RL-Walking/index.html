@@ -37,6 +37,15 @@
     .status-running { background: #fff3e0; color: #e65100; }
     .highlight-link { display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 6px 14px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4); }
     .highlight-link:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(102, 126, 234, 0.6); color: white; text-decoration: none; }
+    .story-box { background: linear-gradient(135deg, #f8f9fa 0%, #eef2f7 100%); border-left: 4px solid #667eea; padding: 24px; margin: 24px 0; border-radius: 8px; }
+    .story-box h3 { margin-top: 0; color: #1a1a2e; font-size: 1.3rem; }
+    .journey-timeline { display: flex; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+    .timeline-step { flex: 1; min-width: 200px; background: white; padding: 16px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); position: relative; }
+    .step-number { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; margin-bottom: 8px; font-size: 1.1rem; }
+    .specs-grid.compact { gap: 10px; }
+    .specs-grid.compact .spec-card { padding: 12px; }
+    .specs-grid.compact .label { font-size: 0.75rem; }
+    .specs-grid.compact .value { font-size: 0.95rem; }
   </style>
 </head>
 <body>
@@ -48,13 +57,26 @@
 
     <section>
       <h2>📋 Experiment Overview</h2>
-      <p><strong>Purpose:</strong> Train a Unitree G1 humanoid from <strong>unable to walk</strong> to <strong>walking stably at up to 3 m/s</strong> using reinforcement learning.</      <p><strong>Task:</strong> <code>Isaac-Velocity-Flat-G1</code> (Isaac Lab core task)</p>
-      <p><strong>Physics Backend:</strong> PhysX via Isaac Sim 6.2 (OvPhysX for headless, Isaac Sim PhysX when Kit required)</p>
-      <p><strong>RL Library:</strong> RSL-RL (PPO)</p>
-      <p><strong>Training Change:</strong> Command velocity range extended from <code>lin_vel_x=(0.0, 1.0)</code> → <code>(0.0, 3.0)</code> with curriculum mixing to preserve original walking behavior.</      <p><strong>Evaluation:</strong> Identical test conditions before/after training — same task, same physics, same checkpoint loading mechanism.</p>
-      <p><strong>AI Support:</strong> <a href="https://github.com/DuongPhanHoai/robot-run-experiment-sim" target="_blank" rel="noopener" class="highlight-link">NVIDIA NIM Microservices</a></p>
-      <p><strong>Repository:</strong> <a href="https://github.com/DuongPhanHoai/robot-run-experiment-sim" target="_blank" rel="noopener" class="highlight-link">GitHub Repository</a></p>
-      <div class="tags">
+
+      <h3>📹 Quick Comparison</h3>
+      <p>Baseline (0&ndash;1 m/s; before training: cannot walk) vs. fine-tuned (0&ndash;3 m/s; after training: walks stably).</p>
+      <div class="video-wrapper">
+        <video controls>
+          <source src="g1_labeled_comparison_v2.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+
+      <div class="specs-grid" style="margin-top: 24px;">
+        <div class="spec-card"><div class="label">Purpose</div><div class="value">Train G1 from unable to walk → walking at 3 m/s</div></div>
+        <div class="spec-card"><div class="label">Task</div><div class="value"><code>Isaac-Velocity-Flat-G1</code></div></div>
+        <div class="spec-card"><div class="label">Physics</div><div class="value">PhysX (Isaac Sim 6.2)</div></div>
+        <div class="spec-card"><div class="label">RL Library</div><div class="value">RSL-RL (PPO)</div></div>
+        <div class="spec-card"><div class="label">Training Change</div><div class="value"><code>lin_vel_x: 0–1 → 0–3 m/s</code> (curriculum)</div></div>
+        <div class="spec-card"><div class="label">Evaluation</div><div class="value">Identical conditions before/after</div></div>
+      </div>
+
+      <div class="tags" style="margin-top: 16px;">
         <span class="tag">Isaac Lab 3.0</span>
         <span class="tag">Isaac Sim 6.2</span>
         <span class="tag">RSL-RL</span>
@@ -62,33 +84,49 @@
         <span class="tag">Windows Native</span>
       </div>
 
-      <h3 style="margin-top: 24px;">📹 Quick Comparison</h3>
-      <p>Side-by-side: Baseline (0-1 m/s, <strong>before training — cannot walk</strong>) vs Fine-tuned (0-3 m/s, <strong>after training — walks stably</strong>)</p>
-      <div class="video-wrapper">
-        <video controls>
-          <source src="g1_before_after_comparison.mp4" type="video/mp4">
-          Your browser does not support the video tag.
-        </video>
+      <div class="story-box">
+        <h3>The Journey: From Falling to Running</h3>
+        <p>Imagine a humanoid robot that <strong>cannot walk</strong> — it falls immediately when you ask it to move. Now imagine that same robot, <strong>33 minutes later</strong>, walking confidently at <strong>3 m/s</strong> (10.8 km/h), responding to your joystick commands in real time.</p>
+        <p>That's what this experiment achieves: taking a Unitree G1 humanoid from <strong>unable to walk</strong> to <strong>stable locomotion at 3 m/s</strong> using pure reinforcement learning, with zero real-world data.</p>
+        <div class="journey-timeline">
+          <div class="timeline-step">
+            <span class="step-number">1</span>
+            <strong>Baseline (4 min)</strong><br>Train on 0–1 m/s → learns to stand, not fall
+          </div>
+          <div class="timeline-step">
+            <span class="step-number">2</span>
+            <strong>Fine-tune (29 min)</strong><br>Extend to 0–3 m/s → learns to run
+          </div>
+          <div class="timeline-step">
+            <span class="step-number">3</span>
+            <strong>Result</strong><br>Stable locomotion at 3 m/s — zero real-world data
+          </div>
+        </div>
       </div>
-      <p style="font-size: 0.9rem; color: #888;">Full results in <a href="#results-videos">Results Videos</a> section below.</p>
+
+      <div class="admonition" style="margin-top: 24px;">
+        <div class="admonition-title">🔗 Links</div>
+        <p><strong>AI Support:</strong> <a href="https://github.com/DuongPhanHoai/robot-run-experiment-sim" target="_blank" rel="noopener" class="highlight-link">NVIDIA NIM Microservices</a></p>
+        <p><strong>Repository:</strong> <a href="https://github.com/DuongPhanHoai/robot-run-experiment-sim" target="_blank" rel="noopener" class="highlight-link">GitHub Repository</a></p>
+      </div>
     </section>
 
     <section id="results-videos">
       <h2>🎬 Results Videos</h2>
       
       <h3>Individual Videos</h3>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0;">
-        <div>
-          <h4>Before Training — Cannot Walk</h4>
-          <p>Velocity range: <code>lin_vel_x=[0.0, 1.0]</code> | 200 iterations | Falls immediately</p>
-          <video controls>
+      <div class="specs-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="spec-card">
+          <h4 style="margin-bottom: 8px;">Before Training — Cannot Walk</h4>
+          <p style="font-size: 0.85rem; color: #666;">Velocity range: <code>lin_vel_x=[0.0, 1.0]</code> | 200 iterations | Falls immediately</p>
+          <video controls style="width: 100%; margin-top: 8px;">
             <source src="g1_before_training.mp4" type="video/mp4">
           </video>
         </div>
-        <div>
-          <h4>After Training — Walks Stably</h4>
-          <p>Velocity range: <code>lin_vel_x=[0.0, 3.0]</code> | 1500 iterations (from baseline) | Walks at 3 m/s</p>
-          <video controls>
+        <div class="spec-card">
+          <h4 style="margin-bottom: 8px;">After Training — Walks Stably</h4>
+          <p style="font-size: 0.85rem; color: #666;">Velocity range: <code>lin_vel_x=[0.0, 3.0]</code> | 1500 iterations (from baseline) | Walks at 3 m/s</p>
+          <video controls style="width: 100%; margin-top: 8px;">
             <source src="g1_after_training_final.mp4" type="video/mp4">
           </video>
         </div>
@@ -139,27 +177,27 @@
 
     <section>
       <h2>💻 Compute Configuration</h2>
-      <div class="specs-grid">
-        <div class="spec-card"><div class="label">CPU</div><div class="value">Intel Core i7-9700 (8C/8T, 3.0 GHz)</div></div>
-        <div class="spec-card"><div class="label">GPU</div><div class="value">NVIDIA GeForce RTX 3080 (10 GB VRAM)</div></div>
+      <div class="specs-grid compact">
+        <div class="spec-card"><div class="label">CPU</div><div class="value">i7-9700 (8C/8T, 3.0 GHz)</div></div>
+        <div class="spec-card"><div class="label">GPU</div><div class="value">RTX 3080 (10 GB VRAM)</div></div>
         <div class="spec-card"><div class="label">RAM</div><div class="value">32 GB DDR4</div></div>
-        <div class="spec-card"><div class="label">OS</div><div class="value">Windows 11 Pro (Build 26300)</div></div>
-        <div class="spec-card"><div class="label">Driver</div><div class="value">NVIDIA 616.64</div></div>
-        <div class="spec-card"><div class="label">Disk</div><div class="value">D: (109 GB free)</div></div>
+        <div class="spec-card"><div class="label">OS</div><div class="value">Win 11 Pro (26300)</div></div>
+        <div class="spec-card"><div class="label">Driver</div><div class="value">616.64</div></div>
+        <div class="spec-card"><div class="label">Disk</div><div class="value">D: 109 GB free</div></div>
       </div>
-      <p><strong>VRAM Note:</strong> 10 GB is below Isaac Sim's 16 GB minimum. Training uses <code>num_envs=50</code> (default) for evaluation; training may require <code>ROBOTS=1024</code> fallback if OOM occurs.</p>
+      <p style="font-size:0.85rem; color:#666;"><strong>VRAM Note:</strong> 10 GB < 16 GB min; uses <code>num_envs=50</code>; OOM fallback: <code>ROBOTS=1024</code></p>
     </section>
 
     <section>
       <h2>📦 Software Stack</h2>
-      <div class="specs-grid">
-        <div class="spec-card"><div class="label">Isaac Lab</div><div class="value">v3.0.0<div class="version-footnote">commit 0e073af</div></div></div>
-        <div class="spec-card"><div class="label">Isaac Sim</div><div class="value">6.2.0.0<div class="version-footnote">pinned</div></div></div>
-        <div class="spec-card"><div class="label">Physics</div><div class="value">PhysX<div class="version-footnote">ovphysx / isaacsim_physx</div></div></div>
-        <div class="spec-card"><div class="label">RL Library</div><div class="value">RSL-RL v5.5.1</div></div>
+      <div class="specs-grid compact">
+        <div class="spec-card"><div class="label">Isaac Lab</div><div class="value">v3.0.0<div class="version-footnote">0e073af</div></div></div>
+        <div class="spec-card"><div class="label">Isaac Sim</div><div class="value">6.2.0.0</div></div>
+        <div class="spec-card"><div class="label">Physics</div><div class="value">PhysX (ovphysx/isaacsim_physx)</div></div>
+        <div class="spec-card"><div class="label">RL</div><div class="value">RSL-RL 5.5.1</div></div>
         <div class="spec-card"><div class="label">Python</div><div class="value">3.12.16</div></div>
-        <div class="spec-card"><div class="label">Torch</div><div class="value">2.11.0+cu130<div class="version-footnote">CUDA 13.0</div></div></div>
-        <div class="spec-card"><div class="label">Package Mgr</div><div class="value">uv 0.14.0</div></div>
+        <div class="spec-card"><div class="label">Torch</div><div class="value">2.11+cu130</div></div>
+        <div class="spec-card"><div class="label">uv</div><div class="value">0.14.0</div></div>
         <div class="spec-card"><div class="label">Warp</div><div class="value">1.17.0</div></div>
         <div class="spec-card"><div class="label">Newton</div><div class="value">1.6.1</div></div>
       </div>
@@ -200,7 +238,7 @@
         <li>Set <code>OMNI_KIT_ACCEPT_EULA=YES</code> and <code>GIT_PYTHON_GIT_EXECUTABLE</code> for headless runs</li>
         <li>Pretrained checkpoint: <code>--checkpoint pretrained</code> resolves to <code>.pretrained_checkpoints/rsl_rl/Isaac-Velocity-Flat-G1_physx_none_rsl_rl.pt</code></li>
       </ul>
-      <h3>⚠️ Pretrained Checkpoint Issue</h3>
+      <h3>⚠ Pretrained Checkpoint Issue</h3>
       <p>The baseline evaluation with <code>--checkpoint pretrained</code> hung for 8+ hours at "Loading policy...". The S3 URL <code>Isaac-Velocity-Flat-G1_physx_none_rsl_rl.pt</code> appears to be unavailable or download times out.</p>
       <p><strong>Workaround:</strong> Train from scratch (skip pretrained) using the same task config. The G1 flat task trains quickly (1500 iterations default). Then use the trained checkpoint for "before" comparison (train a short baseline first, then extend velocity range for "after").</p>
       <h3>Known Risks</h3>
@@ -222,7 +260,9 @@
 
     <section id="real-robot-deploy">
       <h2>🤖 Deploy to Real Unitree G1 Robot</h2>
-      <p>This section outlines the full pipeline from trained policy to real robot deployment.</      <h3>📦 Hardware Requirements</h3>
+      <p>This section outlines the full pipeline from trained policy to real robot deployment.</p>
+
+      <h3>📦 Hardware Requirements</h3>
       <div class="specs-grid">
         <div class="spec-card"><div class="label">Robot</div><div class="value">Unitree G1 (EDU or standard)</div></div>
         <div class="spec-card"><div class="label">Onboard Compute</div><div class="value">Jetson Orin NX 16GB / AGX Orin 64GB (Unitree default)</div></div>
@@ -234,7 +274,7 @@
         <div class="spec-card"><div class="label">Emergency Stop</div><div class="value">Hardware E-stop (mandatory)</div></div>
       </div>
 
-      <h3>🔍 Sensor Roles: LiDAR vs Camera</h3>
+      <h3>📡 Sensor Roles: LiDAR vs Camera</h3>
       <div class="specs-grid">
         <div class="spec-card"><div class="label">LiDAR</div><div class="value">3D point cloud → terrain map, obstacle detection, cliff/edge detection, SLAM localization</div></div>
         <div class="spec-card"><div class="label">Camera (RGB-D)</div><div class="value">Semantic perception → object detection, door/sign recognition, visual servoing, human interaction</div></div>
@@ -243,7 +283,7 @@
       <table style="width:100%; border-collapse:collapse; margin:12px 0; font-size:0.9rem;">
         <thead><tr style="background:#f0f0f0;"><th style="padding:8px; border:1px solid #ddd;">Scenario</th><th style="padding:8px; border:1px solid #ddd;">LiDAR</th><th style="padding:8px; border:1px solid #ddd;">Camera</th></tr></thead>
         <tbody>
-          <tr><td style="padding:8px; border:1px solid #ddd;">Flat lab floor, joystick</td><td style="padding:8px; border:1px solid #ddd;">❌</td><td style="padding:8px; border:1px solid #ddd;">❌</td></tr>
+          <tr><td style="padding:8px; border:1px solid #ddd;">Flat lab floor, joystick</td><td style="padding:8px; border:1px solid #ddd;">Not needed</td><td style="padding:8px; border:1px solid #ddd;">Not needed</td></tr>
           <tr><td style="padding:8px; border:1px solid #ddd;">Office with chairs/cables</td><td style="padding:8px; border:1px solid #ddd;">✅</td><td style="padding:8px; border:1px solid #ddd;">✅</td></tr>
           <tr><td style="padding:8px; border:1px solid #ddd;">Outdoor / rough terrain</td><td style="padding:8px; border:1px solid #ddd;">✅ Required</td><td style="padding:8px; border:1px solid #ddd;">✅ Helpful</td></tr>
           <tr><td style="padding:8px; border:1px solid #ddd;">Autonomous nav (no joystick)</td><td style="padding:8px; border:1px solid #ddd;">✅ Required</td><td style="padding:8px; border:1px solid #ddd;">✅ Required</td></tr>
@@ -251,7 +291,7 @@
       </table>
       <p><strong>Note:</strong> Your current flat policy is blind (no LiDAR/camera input). Add sensors when task demands it; retrain with sensor inputs for rough terrain.</p>
 
-      <h3>🏗️ Control Architecture</h3>
+      <h3>🎮 Control Architecture</h3>
       <ol>
         <li><strong>Low-Level Controller</strong> (Unitree SDK) — Runs on G1's onboard MCU, handles joint PD control at 1-2 kHz</li>
         <li><strong>High-Level Policy</strong> (Your trained model) — Runs on Jetson Orin, outputs joint position targets at 50 Hz</li>
@@ -275,88 +315,6 @@ action = session.run(None, {"obs": obs[None, :]})[0]
 send_to_low_level_controller(action)
       </pre>
 
-      <h3>☁️ Checkpoint Portability (Moving Between Machines)</h3>
-      <p>Since you'll train on one machine and deploy on another (or iterate across machines), here are the best ways to sync checkpoints:</p>
-      
-      <h4>Option 1: Hugging Face Hub (Recommended)</h4>
-      <pre style="background:#1a1a2e; color:#e8e8e8; padding:16px; border-radius:8px; overflow-x:auto; font-size:0.85rem;">
-# On training machine
-pip install huggingface_hub
-huggingface-cli login
-from huggingface_hub import HfApi
-api = HfApi()
-api.upload_file(
-    path_or_fileobj="logs/rsl_rl/g1_flat/2027-01-02_11-15-51/model_1698.pt",
-    path_in_repo="model_1698.pt",
-    repo_id="your-username/g1-walking-policy",
-    repo_type="model",
-)
-
-# On robot/other machine
-from huggingface_hub import hf_hub_download
-checkpoint_path = hf_hub_download(
-    repo_id="your-username/g1-walking-policy",
-    filename="model_1698.pt",
-    local_dir="./checkpoints",
-)
-# Load with torch
-import torch
-checkpoint = torch.load(checkpoint_path, map_location="cuda")
-policy.load_state_dict(checkpoint["model_state_dict"])
-      </pre>
-      <p><strong>Why:</strong> Free, versioned, private repos available, works on Jetson, `hf_hub_download` handles caching.</p>
-
-      <h4>Option 2: Google Cloud Storage (S3-Compatible)</h4>
-      <pre style="background:#1a1a2e; color:#e8e8e8; padding:16px; border-radius:8px; overflow-x:auto; font-size:0.85rem;">
-# Setup (one-time)
-gcloud auth login
-gsutil mb gs://my-g1-checkpoints
-
-# Upload
-gsutil cp logs/rsl_rl/g1_flat/.../model_1698.pt gs://my-g1-checkpoints/
-
-# Download on any machine
-gsutil cp gs://my-g1-checkpoints/model_1698.pt .
-# Or via boto3 (S3 API)
-import boto3
-s3 = boto3.client('s3', endpoint_url='https://storage.googleapis.com')
-s3.download_file('my-g1-checkpoints', 'model_1698.pt', 'model_1698.pt')
-      </pre>
-
-      <h4>Option 3: GitHub Releases (Small Checkpoints &lt;2GB)</h4>
-      <pre style="background:#1a1a2e; color:#e8e8e8; padding:16px; border-radius:8px; overflow-x:auto; font-size:0.85rem;">
-# Create release via GitHub UI or CLI
-gh release create v1.0-model logs/rsl_rl/g1_flat/.../model_1698.pt
-
-# Download
-gh release download v1.0-model -p "model_1698.pt"
-# Or direct URL: https://github.com/user/repo/releases/download/v1.0-model/model_1698.pt
-      </pre>
-
-      <h4>Quick Comparison</h4>
-      <table style="width:100%; border-collapse:collapse; margin:12px 0; font-size:0.9rem;">
-        <thead><tr style="background:#f0f0f0;"><th style="padding:8px; border:1px solid #ddd;">Method</th><th style="padding:8px; border:1px solid #ddd;">Max Size</th><th style="padding:8px; border:1px solid #ddd;">Auto-download</th><th style="padding:8px; border:1px solid #ddd;">Versioning</th><th style="padding:8px; border:1px solid #ddd;">Best For</th></tr></thead>
-        <tbody>
-          <tr><td style="padding:8px; border:1px solid #ddd;">Hugging Face Hub</td><td style="padding:8px; border:1px solid #ddd;">Unlimited</td><td style="padding:8px; border:1px solid #ddd;">✅ <code>hf_hub_download</code></td><td style="padding:8px; border:1px solid #ddd;">✅ Git-like</td><td style="padding:8px; border:1px solid #ddd;"><strong>ML checkpoints, cross-machine</strong></td></tr>
-          <tr><td style="padding:8px; border:1px solid #ddd;">Google Cloud Storage</td><td style="padding:8px; border:1px solid #ddd;">Unlimited</td><td style="padding:8px; border:1px solid #ddd;">✅ gsutil/boto3</td><td style="padding:8px; border:1px solid #ddd;">✅ Object versioning</td><td style="padding:8px; border:1px solid #ddd;">Production, large files</td></tr>
-          <tr><td style="padding:8px; border:1px solid #ddd;">GitHub Releases</td><td style="padding:8px; border:1px solid #ddd;">2GB/file</td><td style="padding:8px; border:1px solid #ddd;">✅ gh CLI</td><td style="padding:8px; border:1px solid #ddd;">✅ Tags</td><td style="padding:8px; border:1px solid #ddd;">Open source, small models</td></tr>
-          <tr><td style="padding:8px; border:1px solid #ddd;">scp/rsync</td><td style="padding:8px; border:1px solid #ddd;">Network</td><td style="padding:8px; border:1px solid #ddd;">❌ Manual</td><td style="padding:8px; border:1px solid #ddd;">❌</td><td style="padding:8px; border:1px solid #ddd;">Same LAN, one-off</td></tr>
-        </tbody>
-      </table>
-
-      <h4>🎯 Recommendation for Your Case</h4>
-      <div class="admonition">
-        <div class="admonition-title">✅ Use Hugging Face Hub</div>
-        <p>You train on Machine A, deploy on Machine B (robot), maybe iterate on Machine C. HF Hub gives you:</p>
-        <ul>
-          <li>Free private repos (with paid plan) or public</li>
-          <li><code>hf_hub_download</code> works on Jetson, caches automatically</li>
-          <li>Version history — rollback to previous checkpoint</li>
-          <li>Works in Colab, local, remote SSH, CI/CD</li>
-          <li>One command upload/download</li>
-        </ul>
-      </div>
-
       <h3>🎮 Command Interface (How to Give Commands)</h3>
       <div class="specs-grid">
         <div class="spec-card"><div class="label">Joystick / Gamepad</div><div class="value">PS4/PS5 controller via Bluetooth → ROS 2 joy_node → /cmd_vel</div></div>
@@ -365,7 +323,7 @@ gh release download v1.0-model -p "model_1698.pt"
         <div class="spec-card"><div class="label">Python API</div><div class="value">Custom script sending velocity targets via Unitree SDK / ROS 2</div></div>
       </div>
 
-      <h3>⚙️ Software Stack on Robot</h3>
+      <h3>⚙ Software Stack on Robot</h3>
       <ul>
         <li><strong>OS:</strong> Ubuntu 22.04 (Unitree default) or 20.04</li>
         <li><strong>ROS 2:</strong> Humble (recommended) or Foxy</li>
@@ -383,25 +341,18 @@ gh release download v1.0-model -p "model_1698.pt"
         <li><strong>Foot contact:</strong> Sim has perfect contact; real needs force-torque or contact detection</li>
       </ul>
 
-      <h3>🛡️ Safety Checklist (Before First Run)</h3>
+      <h3>🛡 Safety Checklist (Before First Run)</h3>
       <ul>
         <li>☐ Hardware E-stop tested and accessible</li>
-        <li>☐ Software watchdog (policy heartbeat > 100 ms → zero command)</li>
+        <li>☐ Software watchdog (policy heartbeat &gt; 100 ms → zero command)</li>
         <li>☐ Joint position limits enforced in low-level controller</li>
         <li>☐ Velocity command limits (max 1.5 m/s initially)</li>
         <li>☐ Fall detection → immediate motor damping</li>
         <li>☐ Test in controlled environment (foam mats, tether)</li>
       </ul>
 
-      <h3>💰 Estimated Cost (USD)</h3>
-      <div class="specs-grid">
-        <div class="spec-card"><div class="label">Unitree G1 EDU</div><div class="value">~$16,000 - $20,000</div></div>
-        <div class="spec-card"><div class="label">Jetson Orin (if not included)</div><div class="value">~$800 - $2,000</div></div>
-        <div class="spec-card"><div class="label">LiDAR (optional)</div><div class="value">~$1,000 - $2,500</div></div>
-        <div class="spec-card"><div class="label">Camera (optional)</div><div class="value">~$200 - $500</div></div>
-        <div class="spec-card"><div class="label">E-stop + wiring</div><div class="value">~$100 - $300</div></div>
-        <div class="spec-card"><div class="label">Total (base)</div><div class="value">~$17,000+</div></div>
-      </div>
+      <h3>Estimated Cost (USD)</h3>
+      <p>G1 EDU: ~$16K&ndash;$20K; optional compute and sensors vary.</p>
 
       <h3>🚀 Quick Start Checklist</h3>
       <ol>
@@ -415,68 +366,11 @@ gh release download v1.0-model -p "model_1698.pt"
       </ol>
     </section>
 
-    <section id="github-pages">
-      <h2>🌐 Publish as Live Doc (GitHub Pages)</h2>
-      <p>Host this HTML as a live documentation site on GitHub Pages for free.</      <h3>Quick Setup</h3>
-      <ol>
-        <li><strong>Enable Pages:</strong> Repo Settings → Pages → Source: "Deploy from a branch" → Branch: <code>G1-Fine-Tune</code> → Folder: <code>/G1-RL-Walking</code></li>
-        <li><strong>Wait 1-2 min</strong> for deployment</li>
-        <li><strong>Live URL:</strong> <code>https://<your-username>.github.io/robot-run-experiment-sim/G1-RL-Walking/</code></li>
-      </ol>
-
-      <h3>Auto-Deploy on Push (GitHub Actions)</h3>
-      <pre style="background:#1a1a2e; color:#e8e8e8; padding:16px; border-radius:8px; overflow-x:auto; font-size:0.85rem;">
-# .github/workflows/pages.yml
-name: Deploy to GitHub Pages
-on:
-  push:
-    branches: [G1-Fine-Tune]
-    paths: [G1-RL-Walking/**]
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v4
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: G1-RL-Walking
-      - uses: actions/deploy-pages@v4
-      </pre>
-      <p>Then: Settings → Pages → Source: "GitHub Actions"</p>
-
-      <h3>Custom Domain (Optional)</h3>
-      <ul>
-        <li>Add <code>CNAME</code> file to <code>G1-RL-Walking/</code> with your domain</li>
-        <li>Configure DNS: CNAME → <code>&lt;username&gt;.github.io</code></li>
-        <li>Enable "Enforce HTTPS" in Pages settings</li>
-      </ul>
-    </section>
-
     <footer>
       <p>G1 Fine-Tuning Experiment · Isaac Lab 3.0 · Windows Native</p>
       <p>See <a href="PROGRESSHISTORY.md">PROGRESSHISTORY.md</a> for detailed execution log</p>
     </footer>
   </div>
 
-  <script>
-    // Check for video file and update UI when available
-    const video = document.getElementById('comparisonVideo');
-    const placeholder = document.getElementById('videoPlaceholder');
-    
-    // In practice, you'd set video.src = 'g1_before_after.mp4' when file exists
-    // and swap placeholder for video element
-    function checkVideo() {
-      // Placeholder - replace with actual video path when generated
-      // video.src = 'g1_before_after.mp4';
-      // video.style.display = 'block';
-      // placeholder.style.display = 'none';
-    }
-    checkVideo();
-  </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Project Context
 
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 
 This file gives future agents the verified project state and working rules. The detailed, status-tracked execution plan is [PLAN.md](./PLAN.md); keep both files in sync when project decisions change.
 
@@ -26,7 +26,7 @@ Run the G1 humanoid fine-tuning demonstration on the Windows machine. Evaluate t
 - i4h repo: `D:\Robot\isaac-for-healthcare\i4h-workflows`, tag `v0.10.0`, commit `4759a588f5d948ee5868a63b597c268861009e85`
 - Isaac Lab source (pinned): `D:\Robot\isaac-for-healthcare\i4h-workflows\third_party\IsaacLab-0e073af`
 - G1 working directory: `D:\Robot\isaac-for-healthcare\i4h-workflows\third_party\IsaacLab-0e073af` (run `isaaclab.bat` from here)
-- Expected comparison clip: `D:\Robot\robot-run-experiment-sim\g1_before_after.mp4`
+- Comparison videos: `D:\Robot\robot-run-experiment-sim\G1-RL-Walking\g1_labeled_comparison_v2.mp4` (main), `g1_labeled_comparison_v2_small.mp4` (compressed for LinkedIn)
 
 The planning repo currently has the G1 plan and context committed on `G1-Fine-Tune`. The i4h repo is a separate dependency checkout and should remain pinned.
 
@@ -58,35 +58,61 @@ The planning repo currently has the G1 plan and context committed on `G1-Fine-Tu
 - Isaac Lab itself supports Windows natively (see installation docs). The G1 task is an Isaac Lab core task, not i4h-specific. The minimal Windows path uses Isaac Lab + `isaacsim` + `rsl-rl` extras via uv.
 - The full i4h setup (`./setup.sh`) is Linux-only due to `environments` restrictions in `arena`, `tools/*`, `tasks/gr00t*`, `tasks/openpi_pi0` pyproject.toml files. This does not block the minimal G1 path.
 
-## Current status and blockers
+## Completed work
 
-Completed:
-- Windows 11 Pro, RTX 3080 (10GB VRAM), 31.9GB RAM, 109GB free disk
-- Long paths enabled (`LongPathsEnabled=1`)
-- uv 0.14.0 installed
-- i4h v0.10.0 checkout at `D:\Robot\isaac-for-healthcare\i4h-workflows`
-- Isaac Lab pinned source at `third_party/IsaacLab-0e073af`
-- G1 task confirmed: `Isaac-Velocity-Flat-G1` with `physics=physx` support
+### Training & Evaluation
+- Baseline evaluation: 200 iterations (4 min) — G1 falls immediately at 0-1 m/s
+- Fine-tuning: 1500 iterations (29 min) — velocity range extended to 0-3 m/s with curriculum mixing
+- Post-training evaluation: G1 walks stably at 3 m/s (10.8 km/h)
+- Total training time: ~33 minutes
 
-In Progress:
-- Isaac Lab + PhysX (Isaac Sim) + RSL-RL installation via uv (background process running)
-  - Command: `uv run --extra isaacsim --extra rsl_rl python -c "import isaaclab"` at Isaac Lab source dir
-  - Downloading torch (1.8GB) and Isaac Sim packages
+### Artifacts
+- Comparison video: `g1_labeled_comparison.mp4` (original) / `g1_labeled_comparison_v2.mp4` (white labels on dark bg) / `g1_labeled_comparison_v2_small.mp4` (compressed 3.4 MB for LinkedIn)
+- Individual videos: `g1_before_training.mp4`, `g1_after_training_final.mp4`
+- Checkpoint: `model_1698.pt` (latest from run `2027-01-02_11-15-51`)
 
-Not Started:
-- Baseline evaluation with pretrained checkpoint
-- Training with `lin_vel_x=[0.0, 3.0]`
-- Post-training evaluation
-- Before/after comparison video
+### Hugging Face Hub
+- Repo: https://huggingface.co/DuongPhanHoai/g1-walking-policy
+- Status: **Public**, `model_1698.pt` uploaded (2.03 MB)
+- Download: `hf_hub_download("DuongPhanHoai/g1-walking-policy", "model_1698.pt")`
 
-Blockers:
-- 10GB VRAM vs 16GB minimum — may need `ROBOTS=1024` or lower if OOM
-- Pretrained G1 PhysX checkpoint availability unverified (will check during baseline eval)
+### GitHub Pages
+- Live site: https://duongphanhoai.github.io/robot-run-experiment-sim/
+- Auto-deploys from `G1-Fine-Tune` branch via GitHub Actions (`.github/workflows/pages.yml`)
+- Content: `G1-RL-Walking/index.html` with embedded videos, deployment guide, hardware specs, safety checklist
 
-## Next action
+### Documentation fixes (G1-Fine-Tune branch)
+- Removed broken HF checkpoints section from HTML
+- Fixed AI Support link (was wrong GitHub URL)
+- Fixed GitHub Pages URL typo in README (duongphanhao → duongphanhoai)
+- Removed "Auto-Deploy on Push (GitHub Actions)" section from HTML
+- Restored "AI Support: NVIDIA NIM Microservices" link
+- Shortened cost section to single line
 
-Wait for the background uv installation to complete, then run the G1 baseline evaluation:
-```bat
-cd D:\Robot\isaac-for-healthcare\i4h-workflows\third_party\IsaacLab-0e073af
-isaaclab.bat play --rl_library rsl_rl --task Isaac-Velocity-Flat-G1 physics=physx --checkpoint pretrained --video --video_length 1000
-```
+## Current status
+
+**All core objectives complete:**
+- ✅ Windows setup, Isaac Lab install
+- ✅ Baseline eval (200 iters)
+- ✅ Fine-tuning (1500 iters, 29 min)
+- ✅ Post-train eval (walks at 3 m/s)
+- ✅ Comparison video (side-by-side with white labels)
+- ✅ Checkpoint uploaded to HF Hub (public)
+- ✅ GitHub Pages live with full documentation
+- ✅ LinkedIn post drafted with compressed video
+
+## Next steps (for real robot deployment)
+
+1. Export ONNX from `model_1698.pt`: `isaaclab play --task Isaac-Velocity-Flat-G1 --checkpoint model_1698.pt --export_policy onnx`
+2. Copy `policy.onnx` to Jetson Orin on real G1
+3. Write inference loop (50 Hz, observation → action) with onnxruntime-gpu
+4. Test in sim with domain randomization
+5. Deploy to real robot with E-stop in hand
+6. Gradually increase velocity commands
+
+## Blockers / Notes
+
+- 10 GB VRAM vs 16 GB min — used `num_envs=50`, `ROBOTS=1024` fallback available if OOM
+- Pretrained G1 PhysX checkpoint was unavailable (S3 timeout) — trained from scratch
+- HF token stored in `.secrets/HF_TOKEN` (gitignored) — **revoke and rotate before further use**
+- All commits on `G1-Fine-Tune` branch; `main` branch has overview README only
