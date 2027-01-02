@@ -62,23 +62,33 @@
 
     <section>
       <h2>🎬 Results Videos</h2>
-      <p><strong>Note:</strong> Pretrained baseline checkpoint unavailable on NVIDIA S3 (`Isaac-Velocity-Flat-G1_physx_none_rsl_rl.pt` not published). Fine-tuned policy evaluated successfully.</p>
       
-      <h3>After Training (Fine-Tuned Policy)</h3>
-      <p>Policy trained from scratch with extended velocity range <code>lin_vel_x=[0.0, 3.0]</code> (1500 iterations, 28 min).</p>
+      <h3>Comparison: Before vs After Training</h3>
+      <p>Side-by-side comparison of baseline policy (<code>lin_vel_x=[0.0, 1.0]</code>) vs. fine-tuned policy (<code>lin_vel_x=[0.0, 3.0]</code>).</p>
       <div class="video-wrapper">
-        <video id="afterVideo" controls>
-          <source src="g1_after_training.mp4" type="video/mp4">
+        <video id="comparisonVideo" controls>
+          <source src="g1_before_after_comparison.mp4" type="video/mp4">
           Your browser does not support the video tag.
         </video>
       </div>
-      <p style="font-size: 0.9rem; color: #888;">Video: <code>g1_after_training.mp4</code> — fine-tuned policy at extended velocity commands.</p>
+      <p style="font-size: 0.9rem; color: #888;">Video: <code>g1_before_after_comparison.mp4</code> — Left: Baseline (0-1 m/s), Right: Fine-tuned (0-3 m/s)</p>
       
-      <h3>Before Training (Pretrained Baseline)</h3>
-      <div class="admonition">
-        <div class="admonition-title">⚠️ Unavailable</div>
-        <p>Pretrained checkpoint <code>Isaac-Velocity-Flat-G1_physx_none_rsl_rl.pt</code> not found on NVIDIA Omniverse S3. The <code>--checkpoint pretrained</code> download timed out after 8+ hours.</p>
-        <p>For a true before/after comparison, train a short baseline (e.g., 200 iterations) with original <code>lin_vel_x=[0.0, 1.0]</code> config first, then continue with extended range.</p>
+      <h3>Individual Videos</h3>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0;">
+        <div>
+          <h4>Before Training (Baseline)</h4>
+          <p>Velocity range: <code>lin_vel_x=[0.0, 1.0]</code> | 200 iterations</p>
+          <video controls>
+            <source src="g1_before_training.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div>
+          <h4>After Training (Fine-Tuned)</h4>
+          <p>Velocity range: <code>lin_vel_x=[0.0, 3.0]</code> | 1500 iterations (from baseline)</p>
+          <video controls>
+            <source src="g1_after_training_final.mp4" type="video/mp4">
+          </video>
+        </div>
       </div>
     </section>
 
@@ -171,10 +181,10 @@
       <div class="specs-grid">
         <div class="spec-card"><div class="label">Windows Setup</div><div class="value"><span class="status-badge status-complete">✅ Complete</span></div></div>
         <div class="spec-card"><div class="label">Isaac Lab Install</div><div class="value"><span class="status-badge status-complete">✅ Complete</span></div></div>
-        <div class="spec-card"><div class="label">Baseline Eval</div><div class="value"><span class="status-badge status-running">❌ Checkpoint N/A</span></div></div>
-        <div class="spec-card"><div class="label">Fine-Tuning</div><div class="value"><span class="status-badge status-complete">✅ Complete (28 min)</span></div></div>
+        <div class="spec-card"><div class="label">Baseline Eval</div><div class="value"><span class="status-badge status-complete">✅ Complete (200 iters)</span></div></div>
+        <div class="spec-card"><div class="label">Fine-Tuning</div><div class="value"><span class="status-badge status-complete">✅ Complete (29 min)</span></div></div>
         <div class="spec-card"><div class="label">Post-Train Eval</div><div class="value"><span class="status-badge status-complete">✅ Complete</span></div></div>
-        <div class="spec-card"><div class="label">Comparison Video</div><div class="value"><span class="status-badge status-running">⚠️ Partial (after only)</span></div></div>
+        <div class="spec-card"><div class="label">Comparison Video</div><div class="value"><span class="status-badge status-complete">✅ Complete</span></div></div>
       </div>
     </section>
 

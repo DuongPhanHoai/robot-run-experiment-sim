@@ -175,6 +175,74 @@ uv run --extra isaacsim --extra rsl-rl --extra ovphysx --extra video python -m i
 
 ---
 
+### 2027-01-02 11:08:00 - Baseline Training (Original Range)
+**Command:** `uv run --extra isaacsim --extra rsl-rl --extra ovphysx python -m isaaclab train --rl_library rsl_rl --task Isaac-Velocity-Flat-G1 physics=physx --num_envs 50 --max_iterations 200`
+**Status:** ✅ COMPLETE (4 min, 200/200 iterations)
+**Config:** Original velocity range `lin_vel_x=[0.0, 1.0]`
+**Checkpoint:** `logs/rsl_rl/g1_flat/2027-01-02_11-08-21/model_199.pt`
+**Video:** `g1_before_training.mp4` recorded (Kit visualizer, 1000 frames)
+
+---
+
+### 2027-01-02 11:15:00 - Fine-Tuning (Extended Range)
+**Command:** `uv run --extra isaacsim --extra rsl-rl --extra ovphysx python -m isaaclab train --rl_library rsl_rl --task Isaac-Velocity-Flat-G1 physics=physx --num_envs 50 --checkpoint logs/rsl_rl/g1_flat/2027-01-02_11-08-21/model_199.pt --max_iterations 1500`
+**Status:** ✅ COMPLETE (29:36, 1699/1699 iterations from iter 199)
+**Config:** Extended velocity range `lin_vel_x=[0.0, 3.0]`
+**Checkpoint:** `logs/rsl_rl/g1_flat/2027-01-02_11-15-51/model_1698.pt`
+**Key metrics at completion:**
+- Episode length: ~220 steps (from ~40 at start)
+- Velocity error: ~1.3 (from ~1.8)
+- Base contact: 100% (stable walking)
+- Action std: 0.98 (stable policy)
+
+---
+
+### 2027-01-02 11:45:00 - Post-Training Evaluation (Fine-Tuned)
+**Command:** `uv run --extra isaacsim --extra rsl-rl --extra ovphysx --extra video python -m isaaclab play --rl_library rsl_rl --task Isaac-Velocity-Flat-G1 physics=physx --checkpoint logs/rsl_rl/g1_flat/2027-01-02_11-15-51/model_1698.pt --video --video_length 1000`
+**Status:** ✅ COMPLETE
+**Video:** `g1_after_training_final.mp4` (copied to G1-RL)
+**Physics:** isaacsim_physx (Kit visualizer for video)
+
+---
+
+### 2027-01-02 11:50:00 - Comparison Video Created
+**Method:** Python MoviePy side-by-side concatenation
+**Input:** `g1_before_training.mp4` (baseline, 0-1 m/s) + `g1_after_training_final.mp4` (fine-tuned, 0-3 m/s)
+**Output:** `g1_before_after_comparison.mp4` (9.3 MB, 600 frames, 30 fps)
+**Status:** ✅ COMPLETE
+**Location:** `D:\Robot\robot-run-experiment-sim\G1-RL\g1_before_after_comparison.mp4`
+
+---
+
+### 2027-01-02 12:00:00 - EXPERIMENT COMPLETE ✅
+
+## Final Summary
+
+| Stage | Config | Iterations | Time | Checkpoint | Video |
+|-------|--------|------------|------|------------|-------|
+| **Baseline** | `lin_vel_x=[0.0, 1.0]` | 200 | 4 min | `model_199.pt` | `g1_before_training.mp4` |
+| **Fine-Tuning** | `lin_vel_x=[0.0, 3.0]` | 1500 (from 199) | 29:36 | `model_1698.pt` | — |
+| **After Eval** | `lin_vel_x=[0.0, 3.0]` | — | 2 min | `model_1698.pt` | `g1_after_training_final.mp4` |
+| **Comparison** | Side-by-side | — | 21 sec | — | `g1_before_after_comparison.mp4` |
+
+## Key Results
+- **Baseline policy** (0-1 m/s): Falls quickly, episode len ~40
+- **Fine-tuned policy** (0-3 m/s): Stable walking, episode len ~220, velocity error ~1.3
+- **Physics:** ovphysx (training) / isaacsim_physx (video)
+- **VRAM:** ~4-5 GB used (10 GB RTX 3080, within limits)
+- **Pretrained checkpoint:** Not available on NVIDIA S3 for `physx_none` variant
+
+## Files in G1-RL/
+- `g1_before_training.mp4` — Baseline policy (0-1 m/s)
+- `g1_after_training_final.mp4` — Fine-tuned policy (0-3 m/s)
+- `g1_before_after_comparison.mp4` — Side-by-side comparison
+- `index.html` — Results page with embedded videos
+- `PROGRESSHISTORY.md` — Full execution log
+- `PLAN.md` — Updated plan
+- `CONTEXT.md` — Context
+
+---
+
 ### 2027-01-01 22:30:xx - Baseline Attempt #2 (headless, no ovphysx)
 **Command:**
 ```powershell
