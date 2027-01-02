@@ -6,7 +6,7 @@ This repository contains G1 humanoid robot fine-tuning experiments using Isaac L
 
 | Project | Description | Status | Live Demo |
 |---------|-------------|--------|-----------|
-| **[G1-RL-Walking](./G1-RL-Walking/)** | Fine-tune G1 from unable to walk → walking at 3 m/s | ✅ Complete | [Live Demo](https://duongphanhao.github.io/robot-run-experiment-sim/) |
+| **[G1-RL-Walking](./G1-RL-Walking/)** | Fine-tune G1 from unable to walk → walking at 3 m/s | ✅ Complete | [Live Demo](https://duongphanhoai.github.io/robot-run-experiment-sim/) |
 | **G1-RL-Bring** | Bring object and walk (enhancement) | 🚧 Planned | — |
 
 ---
@@ -26,9 +26,9 @@ This repository contains G1 humanoid robot fine-tuning experiments using Isaac L
 - Stable walking at 3 m/s
 
 **Artifacts:**
-- [Live Demo](https://duongphanhao.github.io/robot-run-experiment-sim/) — Side-by-side comparison video
+- [Live Demo](https://duongphanhoai.github.io/robot-run-experiment-sim/) — Side-by-side comparison video
 - [Hugging Face Checkpoint](https://huggingface.co/DuongPhanHoai/g1-walking-policy) — `model_1698.pt`
-- [GitHub Pages](https://duongphanhao.github.io/robot-run-experiment-sim/) — Full results & deployment guide
+- [GitHub Pages](https://duongphanhoai.github.io/robot-run-experiment-sim/) — Full results & deployment guide
 
 ---
 
@@ -47,7 +47,7 @@ This repository contains G1 humanoid robot fine-tuning experiments using Isaac L
 ## Quick Links
 
 - [G1-RL-Walking Details](./G1-RL-Walking/)
-- [Live Demo](https://duongphanhao.github.io/robot-run-experiment-sim/)
+- [Live Demo](https://duongphanhoai.github.io/robot-run-experiment-sim/)
 - [Hugging Face Checkpoints](https://huggingface.co/DuongPhanHoai/g1-walking-policy)
 - [GitHub Actions](https://github.com/DuongPhanHoai/robot-run-experiment-sim/actions)
 
