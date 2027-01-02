@@ -46,7 +46,7 @@
 
     <section>
       <h2>📋 Experiment Overview</h2>
-      <p><strong>Task:</strong> <code>Isaac-Velocity-Flat-G1</code> (Isaac Lab core task)</p>
+      <p><strong>Purpose:</strong> Train a Unitree G1 humanoid from <strong>unable to walk</strong> to <strong>walking stably at up to 3 m/s</strong> using reinforcement learning.</      <p><strong>Task:</strong> <code>Isaac-Velocity-Flat-G1</code> (Isaac Lab core task)</p>
       <p><strong>Physics Backend:</strong> PhysX via Isaac Sim 6.2 (OvPhysX for headless, Isaac Sim PhysX when Kit required)</p>
       <p><strong>RL Library:</strong> RSL-RL (PPO)</p>
       <p><strong>Training Change:</strong> Command velocity range extended from <code>lin_vel_x=(0.0, 1.0)</code> → <code>(0.0, 3.0)</code> with curriculum mixing to preserve original walking behavior.</      <p><strong>Evaluation:</strong> Identical test conditions before/after training — same task, same physics, same checkpoint loading mechanism.</p>
