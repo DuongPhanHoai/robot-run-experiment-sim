@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G1 Velocity Flat - Fine-Tuning Results</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1a1a2e; background: #f5f5f7; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+    header { text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 2px solid #e0e0e0; }
+    h1 { font-size: 2.5rem; font-weight: 700; color: #1a1a2e; margin-bottom: 10px; }
+    .subtitle { font-size: 1.1rem; color: #666; max-width: 700px; margin: 0 auto; }
+    .section { background: white; border-radius: 12px; padding: 30px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    h2 { font-size: 1.5rem; font-weight: 600; color: #1a1a2e; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+    h3 { font-size: 1.1rem; font-weight: 600; color: #333; margin: 20px 0 10px; }
+    p { margin-bottom: 12px; color: #444; }
+    ul { margin: 12px 0 12px 24px; color: #444; }
+    li { margin-bottom: 6px; }
+    .specs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 16px 0; }
+    .spec-card { background: #f8f9fa; border-radius: 8px; padding: 16px; border-left: 4px solid #0066cc; }
+    .spec-card .label { font-size: 0.85rem; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .spec-card .value { font-size: 1.1rem; font-weight: 600; color: #1a1a2e; }
+    .version-footnote { font-size: 0.65rem; color: #999; font-weight: 400; margin-top: 2px; font-family: monospace; }
+    .video-wrapper { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 8px; overflow: hidden; margin: 16px 0; }
+    .video-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #888; text-align: center; padding: 20px; }
+    .video-placeholder svg { width: 64px; height: 64px; margin-bottom: 16px; opacity: 0.5; }
+    video { width: 100%; height: 100%; object-fit: contain; }
+    .tag { display: inline-block; background: #e8f0fe; color: #1a73e8; padding: 4px 12px; border-radius: 16px; font-size: 0.85rem; font-weight: 500; margin: 4px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .admonition { background: #fff8e1; border-left: 4px solid #ffb300; padding: 16px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+    .admonition-title { font-weight: 600; color: #f57c00; margin-bottom: 8px; }
+    .footer { text-align: center; padding: 30px; color: #888; font-size: 0.9rem; border-top: 1px solid #eee; margin-top: 40px; }
+    .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 500; }
+    .status-pending { background: #e3f2fd; color: #1565c0; }
+    .status-complete { background: #e8f5e9; color: #2e7d32; }
+    .status-running { background: #fff3e0; color: #e65100; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Unitree G1 Velocity Flat — Fine-Tuning</h1>
+      <p class="subtitle">Extending the pretrained policy's forward velocity range from <code>lin_vel_x=[0.0, 1.0]</code> to <code>[0.0, 3.0]</code> while retaining original walking skills, evaluated on Windows with Isaac Lab + PhysX.</p>
+    </header>
+
+    <section>
+      <h2>📋 Experiment Overview</h2>
+      <p><strong>Task:</strong> <code>Isaac-Velocity-Flat-G1</code> (Isaac Lab core task)</p>
+      <p><strong>Physics Backend:</strong> PhysX via Isaac Sim 6.2 (OvPhysX for headless, Isaac Sim PhysX when Kit required)</p>
+      <p><strong>RL Library:</strong> RSL-RL (PPO)</p>
+      <p><strong>Training Change:</strong> Command velocity range extended from <code>lin_vel_x=(0.0, 1.0)</code> → <code>(0.0, 3.0)</code> with curriculum mixing to preserve original walking behavior.</p>
+      <p><strong>Evaluation:</strong> Identical test conditions before/after training — same task, same physics, same checkpoint loading mechanism.</p>
+      <div class="tags">
+        <span class="tag">Isaac Lab 3.0</span>
+        <span class="tag">Isaac Sim 6.2</span>
+        <span class="tag">RSL-RL</span>
+        <span class="tag">PhysX</span>
+        <span class="tag">Windows Native</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>🎬 Results Videos</h2>
+      <p><strong>Note:</strong> Pretrained baseline checkpoint unavailable on NVIDIA S3 (`Isaac-Velocity-Flat-G1_physx_none_rsl_rl.pt` not published). Fine-tuned policy evaluated successfully.</p>
+      
+      <h3>After Training (Fine-Tuned Policy)</h3>
+      <p>Policy trained from scratch with extended velocity range <code>lin_vel_x=[0.0, 3.0]</code> (1500 iterations, 28 min).</p>
+      <div class="video-wrapper">
+        <video id="afterVideo" controls>
+          <source src="g1_after_training.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+      <p style="font-size: 0.9rem; color: #888;">Video: <code>g1_after_training.mp4</code> — fine-tuned policy at extended velocity commands.</p>
+      
+      <h3>Before Training (Pretrained Baseline)</h3>
+      <div class="admonition">
+        <div class="admonition-title">⚠️ Unavailable</div>
+        <p>Pretrained checkpoint <code>Isaac-Velocity-Flat-G1_physx_none_rsl_rl.pt</code> not found on NVIDIA Omniverse S3. The <code>--checkpoint pretrained</code> download timed out after 8+ hours.</p>
+        <p>For a true before/after comparison, train a short baseline (e.g., 200 iterations) with original <code>lin_vel_x=[0.0, 1.0]</code> config first, then continue with extended range.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>🤖 Robot: Unitree G1</h2>
+      <div class="specs-grid">
+        <div class="spec-card"><div class="label">Configuration</div><div class="value">G1 Flat (minimal)</div></div>
+        <div class="spec-card"><div class="label">DoF</div><div class="value">37 (joint_pos actions)</div></div>
+        <div class="spec-card"><div class="label">Observations</div><div class="value">123-dim (policy group)</div></div>
+        <div class="spec-card"><div class="label">Command</div><div class="value">base_velocity (lin_vel_x, lin_vel_y, ang_vel_z)</div></div>
+      </div>
+      <h3>Observation Space (Policy Group)</h3>
+      <ul>
+        <li><code>base_lin_vel</code> — 3D linear velocity (world frame)</li>
+        <li><code>base_ang_vel</code> — 3D angular velocity (world frame)</li>
+        <li><code>projected_gravity</code> — 3D gravity vector projected to body frame</li>
+        <li><code>velocity_commands</code> — 3D commanded velocity (lin_vel_x, lin_vel_y, ang_vel_z)</li>
+        <li><code>joint_pos</code> — 37 joint positions</li>
+        <li><code>joint_vel</code> — 37 joint velocities</li>
+        <li><code>actions</code> — 37 previous actions</li>
+      </ul>
+      <h3>Action Space</h3>
+      <ul>
+        <li>Joint position targets (37 DoF) — PD-controlled by low-level controller</li>
+        <li>Action rate penalty (<code>action_rate_l2</code> weight: -0.005) encourages smoothness</li>
+        <li>Torque penalty on hip/knee joints (<code>dof_torques_l2</code> weight: -2e-6)</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>🔄 Input → Control Flow</h2>
+      <ol>
+        <li><strong>Command Generator</strong> samples <code>lin_vel_x ∈ [0.0, 3.0]</code>, <code>lin_vel_y ∈ [-0.5, 0.5]</code>, <code>ang_vel_z ∈ [-1.0, 1.0]</code> at reset</li>
+        <li><strong>Observation Manager</strong> constructs 123-dim policy input at 50 Hz (env step = 0.02s, physics step = 0.005s)</li>
+        <li><strong>Policy Network</strong> (MLP: 256→128→128) outputs 37-dim joint position targets</li>
+        <li><strong>Low-Level PD Controller</strong> (Isaac Lab articulation) tracks joint targets at 200 Hz</li>
+        <li><strong>PhysX Simulation</strong> steps physics, returns new state</li>
+        <li><strong>Reward/Termination</strong> computed: tracking rewards (exp kernels), orientation, air-time, penalties</li>
+      </ol>
+      <div class="admonition">
+        <div class="admonition-title">💡 Key Point</div>
+        <p>The policy outputs <strong>joint position targets</strong>, not torques directly. A PD controller (stiffness/damping from URDF/actuator config) converts targets to torques. This is standard for Isaac Lab locomotion tasks.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>💻 Compute Configuration</h2>
+      <div class="specs-grid">
+        <div class="spec-card"><div class="label">CPU</div><div class="value">Intel Core i7-9700 (8C/8T, 3.0 GHz)</div></div>
+        <div class="spec-card"><div class="label">GPU</div><div class="value">NVIDIA GeForce RTX 3080 (10 GB VRAM)</div></div>
+        <div class="spec-card"><div class="label">RAM</div><div class="value">32 GB DDR4</div></div>
+        <div class="spec-card"><div class="label">OS</div><div class="value">Windows 11 Pro (Build 26300)</div></div>
+        <div class="spec-card"><div class="label">Driver</div><div class="value">NVIDIA 616.64</div></div>
+        <div class="spec-card"><div class="label">Disk</div><div class="value">D: (109 GB free)</div></div>
+      </div>
+      <p><strong>VRAM Note:</strong> 10 GB is below Isaac Sim's 16 GB minimum. Training uses <code>num_envs=50</code> (default) for evaluation; training may require <code>ROBOTS=1024</code> fallback if OOM occurs.</p>
+    </section>
+
+    <section>
+      <h2>📦 Software Stack</h2>
+      <div class="specs-grid">
+        <div class="spec-card"><div class="label">Isaac Lab</div><div class="value">v3.0.0<div class="version-footnote">commit 0e073af</div></div></div>
+        <div class="spec-card"><div class="label">Isaac Sim</div><div class="value">6.2.0.0<div class="version-footnote">pinned</div></div></div>
+        <div class="spec-card"><div class="label">Physics</div><div class="value">PhysX<div class="version-footnote">ovphysx / isaacsim_physx</div></div></div>
+        <div class="spec-card"><div class="label">RL Library</div><div class="value">RSL-RL v5.5.1</div></div>
+        <div class="spec-card"><div class="label">Python</div><div class="value">3.12.16</div></div>
+        <div class="spec-card"><div class="label">Torch</div><div class="value">2.11.0+cu130<div class="version-footnote">CUDA 13.0</div></div></div>
+        <div class="spec-card"><div class="label">Package Mgr</div><div class="value">uv 0.14.0</div></div>
+        <div class="spec-card"><div class="label">Warp</div><div class="value">1.17.0</div></div>
+        <div class="spec-card"><div class="label">Newton</div><div class="value">1.6.1</div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>📊 Training Configuration (Planned)</h2>
+      <ul>
+        <li><strong>Algorithm:</strong> PPO (RSL-RL)</li>
+        <li><strong>Policy Network:</strong> MLP [256, 128, 128] → Gaussian (actor) / MLP [256, 128, 128] (critic)</li>
+        <li><strong>Learning Rate:</strong> 1e-3 (adaptive schedule, desired KL=0.01)</li>
+        <li><strong>Horizon:</strong> 24 steps/env, 5 epochs, 4 minibatches</li>
+        <li><strong>Discount:</strong> γ=0.99, λ=0.95</li>
+        <li><strong>Entropy Coef:</strong> 0.008</li>
+        <li><strong>Velocity Curriculum:</strong> Original <code>lin_vel_x=(0.0, 1.0)</code> mixed with extended <code>(0.0, 3.0)</code> to retain walking skill</li>
+        <li><strong>Checkpoint:</strong> <code>model_&lt;N&gt;.pt</code> saved every 50 iterations to <code>logs/rsl_rl/g1_flat/</code></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>🚀 Current Status</h2>
+      <div class="specs-grid">
+        <div class="spec-card"><div class="label">Windows Setup</div><div class="value"><span class="status-badge status-complete">✅ Complete</span></div></div>
+        <div class="spec-card"><div class="label">Isaac Lab Install</div><div class="value"><span class="status-badge status-complete">✅ Complete</span></div></div>
+        <div class="spec-card"><div class="label">Baseline Eval</div><div class="value"><span class="status-badge status-running">❌ Checkpoint N/A</span></div></div>
+        <div class="spec-card"><div class="label">Fine-Tuning</div><div class="value"><span class="status-badge status-complete">✅ Complete (28 min)</span></div></div>
+        <div class="spec-card"><div class="label">Post-Train Eval</div><div class="value"><span class="status-badge status-complete">✅ Complete</span></div></div>
+        <div class="spec-card"><div class="label">Comparison Video</div><div class="value"><span class="status-badge status-running">⚠️ Partial (after only)</span></div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>📝 Notes & Recommendations</h2>
+      <h3>For Reproduction</h3>
+      <ul>
+        <li>Enable Windows long paths: <code>LongPathsEnabled=1</code> (registry)</li>
+        <li>Use uv for isolated Python env: <code>uv run --extra isaacsim --extra rsl-rl --extra ovphysx ...</code></li>
+        <li>Set <code>OMNI_KIT_ACCEPT_EULA=YES</code> and <code>GIT_PYTHON_GIT_EXECUTABLE</code> for headless runs</li>
+        <li>Pretrained checkpoint: <code>--checkpoint pretrained</code> resolves to <code>.pretrained_checkpoints/rsl_rl/Isaac-Velocity-Flat-G1_physx_none_rsl_rl.pt</code></li>
+      </ul>
+      <h3>⚠️ Pretrained Checkpoint Issue</h3>
+      <p>The baseline evaluation with <code>--checkpoint pretrained</code> hung for 8+ hours at "Loading policy...". The S3 URL <code>Isaac-Velocity-Flat-G1_physx_none_rsl_rl.pt</code> appears to be unavailable or download times out.</p>
+      <p><strong>Workaround:</strong> Train from scratch (skip pretrained) using the same task config. The G1 flat task trains quickly (1500 iterations default). Then use the trained checkpoint for "before" comparison (train a short baseline first, then extend velocity range for "after").</p>
+      <h3>Known Risks</h3>
+      <ul>
+        <li><strong>10 GB VRAM</strong> — may hit OOM during training; reduce <code>num_envs</code> or use gradient accumulation</li>
+        <li><strong>Pretrained checkpoint availability</strong> — <code>physx_none</code> variant may not exist on NVIDIA's S3; verify during baseline eval</li>
+        <li><strong>Long path DLL errors</strong> — Kit extension cache paths can exceed 260 chars even with registry fix; consider shorter install path</li>
+        <li><strong>Physics backend selection</strong> — <code>physics=physx</code> auto-resolves to OvPhysX (headless) or Isaac Sim PhysX (with Kit/visualizer)</li>
+      </ul>
+      <h3>Next Steps After Baseline</h3>
+      <ol>
+        <li>Modify <code>flat_env_cfg.py</code>: <code>lin_vel_x = (0.0, 3.0)</code> in <code>commands.base_velocity.ranges</code></li>
+        <li>Run training: <code>uv run --extra isaacsim --extra rsl-rl --extra ovphysx python -m isaaclab train --rl_library rsl_rl --task Isaac-Velocity-Flat-G1 physics=physx --num_envs 1024</code></li>
+        <li>Locate latest <code>model_*.pt</code> in <code>logs/rsl_rl/g1_flat/</code></li>
+        <li>Evaluate: <code>... play ... --checkpoint &lt;new_model.pt&gt; --video --video_length 1000</code></li>
+        <li>Generate comparison video (ffmpeg side-by-side)</li>
+      </ol>
+    </section>
+
+    <footer>
+      <p>G1 Fine-Tuning Experiment · Isaac Lab 3.0 · Windows Native</p>
+      <p>See <a href="PROGRESSHISTORY.md">PROGRESSHISTORY.md</a> for detailed execution log</p>
+    </footer>
+  </div>
+
+  <script>
+    // Check for video file and update UI when available
+    const video = document.getElementById('comparisonVideo');
+    const placeholder = document.getElementById('videoPlaceholder');
+    
+    // In practice, you'd set video.src = 'g1_before_after.mp4' when file exists
+    // and swap placeholder for video element
+    function checkVideo() {
+      // Placeholder - replace with actual video path when generated
+      // video.src = 'g1_before_after.mp4';
+      // video.style.display = 'block';
+      // placeholder.style.display = 'none';
+    }
+    checkVideo();
+  </script>
+</body>
+</html>

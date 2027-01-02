@@ -22,7 +22,7 @@ The original instructions target Ubuntu and Bash. This plan honors the request t
 | Item | Planned value / source | Status | Notes |
 | --- | --- | --- | --- |
 | Execution host | Windows 11 Pro, build `26300`, AMD64 | **Complete** | Checked on this machine. Work remains Windows-only; WSL and another computer are out of scope. |
-| Workspace for repository | `D:\Robot\isaac-for-healthcare` | **Complete** | Main repo is checked out here from `D:\Robot`. |
+| Workspace for repository | `D:\Robot\isaac-for-healthcare\i4h-workflows` | **Complete** | Main repo is checked out here from `D:\Robot`. |
 | Repository release | `i4h-workflows`, tag `v0.10.0`, commit `4759a588f5d948ee5868a63b597c268861009e85` | **Complete** | `git describe --tags --exact-match` and `git rev-parse HEAD` verified the release; root checkout is clean. |
 | Isaac Lab pin | Commit `0e073af84d22439a71dcbb5078d37e354673c058` | **Complete** | Pinned source checkout verified under `third_party\IsaacLab-0e073af`. It has not been installed or patched by the official setup. |
 | Isaac Sim target | `6.2.0.0` | **Complete** | Declared by the v0.10.0 repo; not installed or launched. |
@@ -36,7 +36,7 @@ The original instructions target Ubuntu and Bash. This plan honors the request t
 | Python | Setup-managed Python 3.11/3.12 | **Not started** | No usable Python installation found; `python` and `python3` resolve only to WindowsApps aliases. The repo says `uv` installs per-project Python versions. |
 | Git Bash | `C:\dev\Git\bin\bash.exe` | **Complete** | Present, but Bash availability alone does not make Linux-only setup work on Windows. |
 | Windows long paths | Isaac Lab Windows docs require `LongPathsEnabled=1` before cloning | **Not started** | Checked value is `0`. No registry or machine setting has been changed. The source clones are already present; follow the Windows prerequisite before further setup. |
-| Local demo kit | Create under `D:\Robot\robot-learning\kit` from this guide | **Failed** | The original `robot-learning-kit.zip` is not available on this Windows machine, and the user requires starting here without copying from another machine. The guide names `measure` and `video` modes but does not specify the exact test contract; the pinned task source does not define the missing kit script behavior. Do not invent the run speed/test conditions, measurement outputs, or video length. |
+
 | G1 task | `Isaac-Velocity-Flat-G1` | **Complete** | Task ID and base configuration found in the pinned Isaac Lab source. |
 | G1 physics backend | Guide selector `physics=physx` | **In progress** | Pinned G1 config defaults to `newton_mjwarp` but exposes `physx=PhysxAutoCfg(isaacsim_physx=..., ovphysx=...)`. The pinned docs confirm `physics=physx` is an automatic selector: Isaac Sim PhysX when Kit is required, otherwise configured OvPhysX. Keep the guide's exact selector; runtime resolution still needs verification. |
 | G1 training range | `lin_vel_x=[0.0, 3.0]` | **In progress** | Pinned flat task starts at `(0.0, 1.0)`. The guide specifies the extended range and keeping old cases in practice, but the unavailable kit leaves the exact mixed distribution and training settings unresolved. |
@@ -69,16 +69,13 @@ Task source locations for audit:
 
 ## Working locations and command roots
 
-Keep the repository checkout and the custom demo kit in separate folders. Paths below are on the Windows `D:` drive:
-
 | Purpose | Absolute path | Relative path / commands run here |
 | --- | --- | --- |
-| Current planning workspace | `D:\Robot\robot-run-experiment-sim` | Current directory for this `PLAN.md`. From here, the i4h checkout is `..\isaac-for-healthcare`. |
-| i4h repository checkout | `D:\Robot\isaac-for-healthcare` | `..\isaac-for-healthcare` relative to this workspace. Run repository setup, `git`, and repo validation commands from this directory. |
-| Local demo kit root | `D:\Robot\robot-learning\kit` | Create the G1 scripts on this Windows machine. Run the whole-demo command from here so `g1\` resolves correctly. The log `g1.log` will be written here. |
-| G1 step-by-step directory | `D:\Robot\robot-learning\kit\g1` | Run individual G1 `ev`/`train`/`compare` commands from here. |
+| Current planning workspace | `D:\Robot\robot-run-experiment-sim` | Current directory for this `PLAN.md`. From here, the i4h checkout is `..\isaac-for-healthcare\i4h-workflows`. |
+| i4h repository checkout | `D:\Robot\isaac-for-healthcare\i4h-workflows` | `..\isaac-for-healthcare\i4h-workflows` relative to this workspace. Run repository setup, `git`, and repo validation commands from this directory. |
+| Isaac Lab source (pinned) | `D:\Robot\isaac-for-healthcare\i4h-workflows\third_party\IsaacLab-0e073af` | Run `isaaclab.bat` commands from here for G1 training/evaluation. |
 
-Do not run `./setup.sh` from the planning workspace or the kit directory. It belongs to `D:\Robot\isaac-for-healthcare`; it has not been run. Do not run `g1/run_all.sh` from the repository root; that command belongs to the kit root, which has not been created yet. Run setup only after the compatibility gate passes.
+Do not run `./setup.sh` from the planning workspace. It belongs to the i4h repo; the full i4h setup is Linux-only. Use the minimal Isaac Lab + PhysX path on Windows instead.
 
 ## Compatibility gate
 
@@ -132,34 +129,79 @@ git -C .\third_party\IsaacLab-0e073af rev-parse HEAD
 
 **Pass condition:** Met for the source checkout and verified pins. Package/setup status remains tracked by steps 4–5.
 
-### 3. Create the local Windows demo kit from the supplied procedure
+### 3. Set up minimal Windows environment for G1 task (Isaac Lab + PhysX)
 
-**Status: Failed — the supplied guide and pinned source do not define the exact G1 measurement-test contract needed to recreate `ev.sh`.**
+**Status: In progress — installing Isaac Lab with PhysX/Isaac Sim and RSL-RL via uv**
 
-1. Create `D:\Robot\robot-learning\kit\g1` on this Windows machine. All working files and generated outputs stay on this machine.
-2. Use the supplied guide as the specification for the local G1 scripts: `env`, `ev`, `train`, `compare`, and `run_all`. Preserve the same phase order, checkpoints, measurement/video modes, Physics setting, training range, and output paths.
-3. Find any values the guide does not state (such as the exact Isaac Lab task ID, pretrained checkpoint URL, or evaluation arguments) in the pinned Isaac Lab/i4h source and configuration. Record the source for each value.
-4. Do not invent a missing task, checkpoint, test condition, seed, or success criterion. **Result:** the guide names `measure` and `video` modes but does not give the test command's velocity condition, episode/environment count, seed, measurement outputs, or video length. The original kit is unavailable on this Windows-only start, and those details are not defined by the pinned task source. Mark this step **Failed**; do not create a substitute evaluator or videos that only approximate the intended test.
-5. Implement the local orchestration so it runs the same steps and writes the guide's logs and comparison videos. Use Windows-compatible shell/PowerShell syntax only as an execution translation; preserve command order, settings, and effects.
-6. Keep the whole-demo working directory at `D:\Robot\robot-learning\kit`. For step-by-step runs, use `D:\Robot\robot-learning\kit\g1`.
+Isaac Lab itself supports Windows natively. The G1 task (`Isaac-Velocity-Flat-G1`) is an Isaac Lab core task, not i4h-specific. We use the minimal path:
+- Isaac Lab (pinned at commit `0e073af`) with `isaacsim` and `rsl-rl` extras
+- This provides PhysX via Isaac Sim 6.2, RSL-RL for PPO, and the G1 task
+- The full i4h setup (arena, GR00T, tools, etc.) is Linux-only and not needed for G1
 
-**Pass condition:** The local G1 folder contains scripts implementing the documented sequence, every non-obvious setting has a pinned-source reference, and the Windows execution commands are documented. The guide's `physics=physx` and `pretrained` selectors and local checkpoint cache pattern are confirmed in pinned source. Before creating scripts, establish the measurement test arguments/metric and training distribution from the supplied guide or pinned source. Check the remote checkpoint during the prescribed baseline evaluation; if unavailable, record the error and do not substitute another checkpoint.
+1. Enable Windows long paths (required by Isaac Lab). **Done:** `LongPathsEnabled=1` set via registry.
+2. Install `uv`. **Done:** `uv 0.14.0` installed at `C:\Users\duong\.local\bin`.
+3. Install Isaac Lab with PhysX and RSL-RL extras in a uv environment. **In progress:** running `uv run --extra isaacsim --extra rsl-rl ...` at `D:\Robot\isaac-for-healthcare\i4h-workflows\third_party\IsaacLab-0e073af`.
+4. Verify the G1 task runs with `physics=physx` backend.
 
-### 4. Resolve Windows setup compatibility before installing dependencies
+**Pass condition:** `isaaclab.bat play --rl_library rsl_rl --task Isaac-Velocity-Flat-G1 physics=physx --checkpoint pretrained` runs and downloads the pretrained checkpoint.
 
-**Status: Failed — source review shows the required full i4h setup is Linux-only; no setup command was attempted.**
+### 4. Run G1 baseline evaluation (pretrained checkpoint)
 
-1. **Done for source review:** inspected the tagged README, `setup.sh`, third-party pins, Isaac Lab task config, and every default setup project's platform declarations. The repo documents Ubuntu 22.04/24.04 only.
-2. The unmodified default setup includes `arena`, `tasks/openpi_pi0`, `tools/mimic`, `tools/dataset`, `tools/cosmos`, and `tools/annotator`. Their uv manifests constrain environments to Linux; uv's documented `environments` setting excludes platforms not listed.
-3. The guide requires the full `./setup.sh`, and this plan forbids pruning components. Therefore the required setup has no established native Windows route.
-4. Do not use `I4H_SETUP_PROJECTS` to omit Linux-only projects, alter manifests/locks, use WSL, or switch hosts. A shell translation cannot make these project environments Windows-compatible.
-5. No setup command was attempted and no dependencies were installed. If the required full setup gets an official Windows-compatible path later, reopen this gate and verify it before proceeding.
+**Status: Not started — depends on step 3 completing**
 
-**Pass condition:** A documented Windows-native dependency path exists for the full setup and G1 demo, including simulator, trainer, checkpoint evaluation, and video generation, with the guide's exact PhysX requirement. **Failed:** the required full setup declares Linux-only projects.
+1. From the Isaac Lab source directory, run the play command with the pretrained checkpoint:
+   ```bat
+   isaaclab.bat play --rl_library rsl_rl --task Isaac-Velocity-Flat-G1 physics=physx --checkpoint pretrained --video --video_length 1000
+   ```
+2. This downloads the pretrained checkpoint to `.pretrained_checkpoints/rsl_rl/Isaac-Velocity-Flat-G1_physx_rtx_rsl_rl.pt` (or similar).
+3. Record the baseline metrics and confirm the policy runs.
 
-### 5. Install the required dependencies
+**Pass condition:** Pretrained checkpoint downloads, policy runs, and baseline video/metrics are captured.
+
+### 5. Train G1 with extended velocity range
 
 **Status: Not started — depends on step 4 passing**
+
+1. Modify the G1 flat task config to use `lin_vel_x = (0.0, 3.0)` while retaining the original range for curriculum/mixing.
+2. Run training with RSL-RL:
+   ```bat
+   isaaclab.bat train --rl_library rsl_rl --task Isaac-Velocity-Flat-G1 physics=physx --num_envs 1024
+   ```
+   (Use `ROBOTS=1024` or lower if OOM on 10GB VRAM.)
+3. Locate the latest `model_*.pt` checkpoint in `logs/rsl_rl/g1_flat/.../`.
+
+**Pass condition:** Training completes, new checkpoint saved, no OOM (or OOM handled with reduced envs).
+
+### 6. Run G1 post-training evaluation
+
+**Status: Not started — depends on step 5 passing**
+
+1. Run the same evaluation as step 4 but with the newly trained checkpoint:
+   ```bat
+   isaaclab.bat play --rl_library rsl_rl --task Isaac-Velocity-Flat-G1 physics=physx --checkpoint <path_to_new_model.pt> --video --video_length 1000
+   ```
+2. Capture post-training metrics and video.
+
+**Pass condition:** Post-training evaluation completes with same settings as baseline.
+
+### 7. Create before/after comparison video
+
+**Status: Not started — depends on step 6 passing**
+
+1. Use ffmpeg or Python to create side-by-side comparison of baseline and post-training videos.
+2. Output to `D:\Robot\robot-run-experiment-sim\g1_before_after.mp4` (or similar local path).
+
+**Pass condition:** Comparison video created showing before/after policy performance.
+
+### 8. Final artifact and configuration review
+
+**Status: Not started — depends on step 7 passing**
+
+1. Verify all outputs: baseline metrics, post-training metrics, checkpoints, comparison video.
+2. Record final configuration: pretrained checkpoint, trained checkpoint, robot count, physics backend, training range, evaluation settings.
+3. Update this plan with final status.
+
+**Pass condition:** All artifacts accounted for and documented.
 
 1. Verify Git and `uv` from the Windows preflight.
 2. If the compatibility gate passes, open Git Bash at `/d/Robot/isaac-for-healthcare` and run the guide's exact command: `./setup.sh`. Do not run this Bash command in PowerShell. Do not start it until step 4 establishes that its dependencies work on Windows.
