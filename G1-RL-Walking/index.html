@@ -57,51 +57,55 @@
 
     <section>
       <h2>📋 Experiment Overview</h2>
-      <p><strong>Purpose:</strong> Train a Unitree G1 humanoid from <strong>unable to walk</strong> to <strong>walking stably at up to 3 m/s</strong> using reinforcement learning.</p>
-      <p><strong>Task:</strong> <code>Isaac-Velocity-Flat-G1</code> (Isaac Lab core task)</p>
-      <p><strong>Physics Backend:</strong> PhysX via Isaac Sim 6.2 (OvPhysX for headless, Isaac Sim PhysX when Kit required)</p>
-      <p><strong>RL Library:</strong> RSL-RL (PPO)</p>
-      <p><strong>Training Change:</strong> Command velocity range extended from <code>lin_vel_x=(0.0, 1.0)</code> → <code>(0.0, 3.0)</code> with curriculum mixing to preserve original walking behavior.</p>
-      <p><strong>Evaluation:</strong> Identical test conditions before/after training — same task, same physics, same checkpoint loading mechanism.</p>
-      <p><strong>AI Support:</strong> <a href="https://github.com/DuongPhanHoai/robot-run-experiment-sim" target="_blank" rel="noopener" class="highlight-link">NVIDIA NIM Microservices</a></p>
-      <p><strong>Repository:</strong> <a href="https://github.com/DuongPhanHoai/robot-run-experiment-sim" target="_blank" rel="noopener" class="highlight-link">GitHub Repository</a></p>
-      <div class="tags">
-        <span class="tag">Isaac Lab 3.0</span>
-        <span class="tag">Isaac Sim 6.2</span>
-        <span class="tag">RSL-RL</span>
-        <span class="tag">PhysX</span>
-        <span class="tag">Windows Native</span>
-      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start;">
+        <div>
+          <p><strong>Purpose:</strong> Train a Unitree G1 humanoid from <strong>unable to walk</strong> to <strong>walking stably at up to 3 m/s</strong> using reinforcement learning.</p>
+          <p><strong>Task:</strong> <code>Isaac-Velocity-Flat-G1</code> (Isaac Lab core task)</p>
+          <p><strong>Physics Backend:</strong> PhysX via Isaac Sim 6.2 (OvPhysX for headless, Isaac Sim PhysX when Kit required)</p>
+          <p><strong>RL Library:</strong> RSL-RL (PPO)</p>
+          <p><strong>Training Change:</strong> Command velocity range extended from <code>lin_vel_x=(0.0, 1.0)</code> → <code>(0.0, 3.0)</code> with curriculum mixing to preserve original walking behavior.</p>
+          <p><strong>Evaluation:</strong> Identical test conditions before/after training — same task, same physics, same checkpoint loading mechanism.</p>
+          <p><strong>AI Support:</strong> <a href="https://github.com/DuongPhanHoai/robot-run-experiment-sim" target="_blank" rel="noopener" class="highlight-link">NVIDIA NIM Microservices</a></p>
+          <p><strong>Repository:</strong> <a href="https://github.com/DuongPhanHoai/robot-run-experiment-sim" target="_blank" rel="noopener" class="highlight-link">GitHub Repository</a></p>
+          <div class="tags">
+            <span class="tag">Isaac Lab 3.0</span>
+            <span class="tag">Isaac Sim 6.2</span>
+            <span class="tag">RSL-RL</span>
+            <span class="tag">PhysX</span>
+            <span class="tag">Windows Native</span>
+          </div>
 
-      <div class="story-box">
-        <h3>The Journey: From Falling to Running</h3>
-        <p>Imagine a humanoid robot that <strong>cannot walk</strong> — it falls immediately when you ask it to move. Now imagine that same robot, <strong>33 minutes later</strong>, walking confidently at <strong>3 m/s</strong> (10.8 km/h), responding to your joystick commands in real time.</p>
-        <p>That's what this experiment achieves: taking a Unitree G1 humanoid from <strong>unable to walk</strong> to <strong>stable locomotion at 3 m/s</strong> using pure reinforcement learning, with zero real-world data.</p>
-        <div class="journey-timeline">
-          <div class="timeline-step">
-            <span class="step-number">1</span>
-            <strong>Baseline (4 min)</strong><br>Train on 0–1 m/s → learns to stand, not fall
+          <div class="story-box">
+            <h3>The Journey: From Falling to Running</h3>
+            <p>Imagine a humanoid robot that <strong>cannot walk</strong> — it falls immediately when you ask it to move. Now imagine that same robot, <strong>33 minutes later</strong>, walking confidently at <strong>3 m/s</strong> (10.8 km/h), responding to your joystick commands in real time.</p>
+            <p>That's what this experiment achieves: taking a Unitree G1 humanoid from <strong>unable to walk</strong> to <strong>stable locomotion at 3 m/s</strong> using pure reinforcement learning, with zero real-world data.</p>
+            <div class="journey-timeline">
+              <div class="timeline-step">
+                <span class="step-number">1</span>
+                <strong>Baseline (4 min)</strong><br>Train on 0–1 m/s → learns to stand, not fall
+              </div>
+              <div class="timeline-step">
+                <span class="step-number">2</span>
+                <strong>Fine-tune (29 min)</strong><br>Extend to 0–3 m/s → learns to run
+              </div>
+              <div class="timeline-step">
+                <span class="step-number">3</span>
+                <strong>Deploy</strong><br>Export ONNX → Jetson Orin → Real G1
+              </div>
+            </div>
           </div>
-          <div class="timeline-step">
-            <span class="step-number">2</span>
-            <strong>Fine-tune (29 min)</strong><br>Extend to 0–3 m/s → learns to run
-          </div>
-          <div class="timeline-step">
-            <span class="step-number">3</span>
-            <strong>Deploy</strong><br>Export ONNX → Jetson Orin → Real G1
+        </div>
+        <div>
+          <h3>📹 Quick Comparison</h3>
+          <p>Baseline (0&ndash;1 m/s; before training: cannot walk) vs. fine-tuned (0&ndash;3 m/s; after training: walks stably).</p>
+          <div class="video-wrapper">
+            <video controls>
+              <source src="g1_labeled_comparison_v2.mp4" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
           </div>
         </div>
       </div>
-
-      <h3 style="margin-top: 24px;">📹 Quick Comparison</h3>
-      <p>Baseline (0&ndash;1 m/s; before training: cannot walk) vs. fine-tuned (0&ndash;3 m/s; after training: walks stably).</p>
-      <div class="video-wrapper">
-        <video controls>
-          <source src="g1_labeled_comparison.mp4" type="video/mp4">
-          Your browser does not support the video tag.
-        </video>
-      </div>
-      <p style="font-size: 0.9rem; color: #888;">Individual videos below.</p>
     </section>
 
     <section id="results-videos">
