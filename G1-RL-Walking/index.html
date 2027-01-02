@@ -153,6 +153,75 @@
       </div>
     </section>
 
+    <section id="reproduction-guide">
+      <h2>📖 Reproduction Guide</h2>
+      <p>Step-by-step instructions to reproduce this experiment from scratch on Windows with Isaac Lab 3.0.</p>
+
+      <h3>Prerequisites</h3>
+      <ul>
+        <li>Windows 11 Pro (LongPathsEnabled=1 in registry)</li>
+        <li>NVIDIA RTX 3080 (10 GB VRAM) or better</li>
+        <li>Git for Windows, uv 0.14+, Python 3.12</li>
+        <li>NVIDIA driver 616.64+</li>
+      </ul>
+
+      <h3>Step 1: Clone i4h-workflows &amp; Isaac Lab</h3>
+      <pre><code>git clone https://github.com/isaac-for-healthcare/i4h-workflows.git
+cd i4h-workflows
+git checkout v0.10.0  # pinned tag for Isaac Lab 3.0 (commit 0e073af)
+</code></pre>
+      <p>Isaac Lab is at <code>third_party/IsaacLab-0e073af/</code>. This is the pinned Isaac Lab 3.0 (commit <code>0e073af</code>) used for this experiment.</p>
+
+      <h3>Step 2: Install Dependencies</h3>
+      <pre><code>cd third_party/IsaacLab-0e073af
+set OMNI_KIT_ACCEPT_EULA=YES
+set GIT_PYTHON_GIT_EXECUTABLE=C:\dev\Git\bin\git.exe
+uv run --extra isaacsim --extra rsl-rl --extra ovphysx python -c "import isaaclab"
+</code></pre>
+      <p>This installs Isaac Sim 6.2, RSL-RL, PhysX (OvPhysX), and Warp. Uses <code>uv</code> for isolated env.</p>
+
+      <h3>Step 3: Baseline Evaluation (Pretrained Checkpoint)</h3>
+      <pre><code>isaaclab.bat play --rl_library rsl_rl --task Isaac-Velocity-Flat-G1 physics=physx --checkpoint pretrained --video --video_length 1000
+</code></pre>
+      <p><strong>Pretrained checkpoint:</strong> <code>Isaac-Velocity-Flat-G1_physx_none_rsl_rl.pt</code> from NVIDIA S3 (auto-resolved by <code>--checkpoint pretrained</code>). If S3 unavailable (8+ hr hang), skip to Step 4 and train from scratch.</p>
+      <p><strong>Expected:</strong> Robot falls immediately (0–1 m/s range). Record video as "before" baseline.</p>
+
+      <h3>Step 4: Fine-Tune with Extended Velocity Range</h3>
+      <ol>
+        <li>Modify <code>third_party/IsaacLab-0e073af/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/velocity_env_cfg.py</code>:
+          <pre><code># In flat_env_cfg.py or velocity_env_cfg.py
+commands.base_velocity.ranges.lin_vel_x = (0.0, 3.0)  # was (0.0, 1.0)
+</code></pre>
+        </li>
+        <li>Run training with curriculum mixing (original 0–1 m/s + extended 0–3 m/s):
+          <pre><code>set OMNI_KIT_ACCEPT_EULA=YES
+set GIT_PYTHON_GIT_EXECUTABLE=C:\dev\Git\bin\git.exe
+uv run --extra isaacsim --extra rsl-rl --extra ovphysx python -m isaaclab train --rl_library rsl_rl --task Isaac-Velocity-Flat-G1 physics=physx --num_envs 1024
+</code></pre>
+        </li>
+        <li>Training runs ~1500 iterations (~29 min on RTX 3080). Checkpoints saved to <code>logs/rsl_rl/g1_flat/</code> every 50 iters.</li>
+      </ol>
+
+      <h3>Step 5: Post-Training Evaluation</h3>
+      <pre><code>isaaclab.bat play --rl_library rsl_rl --task Isaac-Velocity-Flat-G1 physics=physx --checkpoint logs/rsl_rl/g1_flat/2027-01-02_11-15-51/model_1698.pt --video --video_length 1000
+</code></pre>
+      <p>Use the latest <code>model_*.pt</code> from <code>logs/rsl_rl/g1_flat/</code>. Robot should walk stably at 3 m/s.</p>
+
+      <h3>Step 6: Generate Comparison Video</h3>
+      <pre><code># Side-by-side with labels
+ffmpeg -i g1_before_training.mp4 -i g1_after_training_final.mp4 -filter_complex "[0:v]drawtext=text='Before Training':fontcolor=white:fontsize=48:x=50:y=50[v0];[1:v]drawtext=text='After Training':fontcolor=white:fontsize=48:x=50:y=50[v1];[v0][v1]hstack" -c:v libx264 g1_labeled_comparison.mp4
+</code></pre>
+
+      <h3>Key References</h3>
+      <ul>
+        <li><strong>i4h-workflows docs:</strong> <a href="https://github.com/isaac-for-healthcare/i4h-workflows" target="_blank">https://github.com/isaac-for-healthcare/i4h-workflows</a></li>
+        <li><strong>Isaac Lab 3.0 docs:</strong> <a href="https://isaac-sim.github.io/IsaacLab/" target="_blank">Isaac Lab 3.0</a></li>
+        <li><strong>Pretrained checkpoint S3:</strong> <code>Isaac-Velocity-Flat-G1_physx_none_rsl_rl.pt</code> (auto-fetched by <code>--checkpoint pretrained</code>)</li>
+        <li><strong>This repo:</strong> <a href="https://github.com/DuongPhanHoai/robot-run-experiment-sim" target="_blank">robot-run-experiment-sim</a></li>
+        <li><strong>Hugging Face checkpoint:</strong> <a href="https://huggingface.co/DuongPhanHoai/g1-walking-policy" target="_blank">g1-walking-policy</a></li>
+      </ul>
+    </section>
+
     <section>
       <h2>🤖 Robot: Unitree G1</h2>
       <div class="specs-grid">
