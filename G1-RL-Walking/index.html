@@ -57,54 +57,57 @@
 
     <section>
       <h2>📋 Experiment Overview</h2>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start;">
-        <div>
-          <p><strong>Purpose:</strong> Train a Unitree G1 humanoid from <strong>unable to walk</strong> to <strong>walking stably at up to 3 m/s</strong> using reinforcement learning.</p>
-          <p><strong>Task:</strong> <code>Isaac-Velocity-Flat-G1</code> (Isaac Lab core task)</p>
-          <p><strong>Physics Backend:</strong> PhysX via Isaac Sim 6.2 (OvPhysX for headless, Isaac Sim PhysX when Kit required)</p>
-          <p><strong>RL Library:</strong> RSL-RL (PPO)</p>
-          <p><strong>Training Change:</strong> Command velocity range extended from <code>lin_vel_x=(0.0, 1.0)</code> → <code>(0.0, 3.0)</code> with curriculum mixing to preserve original walking behavior.</p>
-          <p><strong>Evaluation:</strong> Identical test conditions before/after training — same task, same physics, same checkpoint loading mechanism.</p>
-          <p><strong>AI Support:</strong> <a href="https://github.com/DuongPhanHoai/robot-run-experiment-sim" target="_blank" rel="noopener" class="highlight-link">NVIDIA NIM Microservices</a></p>
-          <p><strong>Repository:</strong> <a href="https://github.com/DuongPhanHoai/robot-run-experiment-sim" target="_blank" rel="noopener" class="highlight-link">GitHub Repository</a></p>
-          <div class="tags">
-            <span class="tag">Isaac Lab 3.0</span>
-            <span class="tag">Isaac Sim 6.2</span>
-            <span class="tag">RSL-RL</span>
-            <span class="tag">PhysX</span>
-            <span class="tag">Windows Native</span>
-          </div>
 
-          <div class="story-box">
-            <h3>The Journey: From Falling to Running</h3>
-            <p>Imagine a humanoid robot that <strong>cannot walk</strong> — it falls immediately when you ask it to move. Now imagine that same robot, <strong>33 minutes later</strong>, walking confidently at <strong>3 m/s</strong> (10.8 km/h), responding to your joystick commands in real time.</p>
-            <p>That's what this experiment achieves: taking a Unitree G1 humanoid from <strong>unable to walk</strong> to <strong>stable locomotion at 3 m/s</strong> using pure reinforcement learning, with zero real-world data.</p>
-            <div class="journey-timeline">
-              <div class="timeline-step">
-                <span class="step-number">1</span>
-                <strong>Baseline (4 min)</strong><br>Train on 0–1 m/s → learns to stand, not fall
-              </div>
-              <div class="timeline-step">
-                <span class="step-number">2</span>
-                <strong>Fine-tune (29 min)</strong><br>Extend to 0–3 m/s → learns to run
-              </div>
-              <div class="timeline-step">
-                <span class="step-number">3</span>
-                <strong>Result</strong><br>Stable locomotion at 3 m/s — zero real-world data
-              </div>
-            </div>
+      <h3>📹 Quick Comparison</h3>
+      <p>Baseline (0&ndash;1 m/s; before training: cannot walk) vs. fine-tuned (0&ndash;3 m/s; after training: walks stably).</p>
+      <div class="video-wrapper">
+        <video controls>
+          <source src="g1_labeled_comparison_v2.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+
+      <div class="specs-grid" style="margin-top: 24px;">
+        <div class="spec-card"><div class="label">Purpose</div><div class="value">Train G1 from unable to walk → walking at 3 m/s</div></div>
+        <div class="spec-card"><div class="label">Task</div><div class="value"><code>Isaac-Velocity-Flat-G1</code></div></div>
+        <div class="spec-card"><div class="label">Physics</div><div class="value">PhysX (Isaac Sim 6.2)</div></div>
+        <div class="spec-card"><div class="label">RL Library</div><div class="value">RSL-RL (PPO)</div></div>
+        <div class="spec-card"><div class="label">Training Change</div><div class="value"><code>lin_vel_x: 0–1 → 0–3 m/s</code> (curriculum)</div></div>
+        <div class="spec-card"><div class="label">Evaluation</div><div class="value">Identical conditions before/after</div></div>
+      </div>
+
+      <div class="tags" style="margin-top: 16px;">
+        <span class="tag">Isaac Lab 3.0</span>
+        <span class="tag">Isaac Sim 6.2</span>
+        <span class="tag">RSL-RL</span>
+        <span class="tag">PhysX</span>
+        <span class="tag">Windows Native</span>
+      </div>
+
+      <div class="story-box">
+        <h3>The Journey: From Falling to Running</h3>
+        <p>Imagine a humanoid robot that <strong>cannot walk</strong> — it falls immediately when you ask it to move. Now imagine that same robot, <strong>33 minutes later</strong>, walking confidently at <strong>3 m/s</strong> (10.8 km/h), responding to your joystick commands in real time.</p>
+        <p>That's what this experiment achieves: taking a Unitree G1 humanoid from <strong>unable to walk</strong> to <strong>stable locomotion at 3 m/s</strong> using pure reinforcement learning, with zero real-world data.</p>
+        <div class="journey-timeline">
+          <div class="timeline-step">
+            <span class="step-number">1</span>
+            <strong>Baseline (4 min)</strong><br>Train on 0–1 m/s → learns to stand, not fall
+          </div>
+          <div class="timeline-step">
+            <span class="step-number">2</span>
+            <strong>Fine-tune (29 min)</strong><br>Extend to 0–3 m/s → learns to run
+          </div>
+          <div class="timeline-step">
+            <span class="step-number">3</span>
+            <strong>Result</strong><br>Stable locomotion at 3 m/s — zero real-world data
           </div>
         </div>
-        <div>
-          <h3>📹 Quick Comparison</h3>
-          <p>Baseline (0&ndash;1 m/s; before training: cannot walk) vs. fine-tuned (0&ndash;3 m/s; after training: walks stably).</p>
-          <div class="video-wrapper">
-            <video controls>
-              <source src="g1_labeled_comparison_v2.mp4" type="video/mp4">
-              Your browser does not support the video tag.
-            </video>
-          </div>
-        </div>
+      </div>
+
+      <div class="admonition" style="margin-top: 24px;">
+        <div class="admonition-title">🔗 Links</div>
+        <p><strong>AI Support:</strong> <a href="https://github.com/DuongPhanHoai/robot-run-experiment-sim" target="_blank" rel="noopener" class="highlight-link">NVIDIA NIM Microservices</a></p>
+        <p><strong>Repository:</strong> <a href="https://github.com/DuongPhanHoai/robot-run-experiment-sim" target="_blank" rel="noopener" class="highlight-link">GitHub Repository</a></p>
       </div>
     </section>
 
@@ -112,18 +115,18 @@
       <h2>🎬 Results Videos</h2>
       
       <h3>Individual Videos</h3>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0;">
-        <div>
-          <h4>Before Training — Cannot Walk</h4>
-          <p>Velocity range: <code>lin_vel_x=[0.0, 1.0]</code> | 200 iterations | Falls immediately</p>
-          <video controls>
+      <div class="specs-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="spec-card">
+          <h4 style="margin-bottom: 8px;">Before Training — Cannot Walk</h4>
+          <p style="font-size: 0.85rem; color: #666;">Velocity range: <code>lin_vel_x=[0.0, 1.0]</code> | 200 iterations | Falls immediately</p>
+          <video controls style="width: 100%; margin-top: 8px;">
             <source src="g1_before_training.mp4" type="video/mp4">
           </video>
         </div>
-        <div>
-          <h4>After Training — Walks Stably</h4>
-          <p>Velocity range: <code>lin_vel_x=[0.0, 3.0]</code> | 1500 iterations (from baseline) | Walks at 3 m/s</p>
-          <video controls>
+        <div class="spec-card">
+          <h4 style="margin-bottom: 8px;">After Training — Walks Stably</h4>
+          <p style="font-size: 0.85rem; color: #666;">Velocity range: <code>lin_vel_x=[0.0, 3.0]</code> | 1500 iterations (from baseline) | Walks at 3 m/s</p>
+          <video controls style="width: 100%; margin-top: 8px;">
             <source src="g1_after_training_final.mp4" type="video/mp4">
           </video>
         </div>
@@ -227,7 +230,7 @@
     </section>
 
     <section>
-      <h2> Notes & Recommendations</h2>
+      <h2>📝 Notes & Recommendations</h2>
       <h3>For Reproduction</h3>
       <ul>
         <li>Enable Windows long paths: <code>LongPathsEnabled=1</code> (registry)</li>
@@ -271,7 +274,7 @@
         <div class="spec-card"><div class="label">Emergency Stop</div><div class="value">Hardware E-stop (mandatory)</div></div>
       </div>
 
-      <h3> Sensor Roles: LiDAR vs Camera</h3>
+      <h3>📡 Sensor Roles: LiDAR vs Camera</h3>
       <div class="specs-grid">
         <div class="spec-card"><div class="label">LiDAR</div><div class="value">3D point cloud → terrain map, obstacle detection, cliff/edge detection, SLAM localization</div></div>
         <div class="spec-card"><div class="label">Camera (RGB-D)</div><div class="value">Semantic perception → object detection, door/sign recognition, visual servoing, human interaction</div></div>
@@ -288,7 +291,7 @@
       </table>
       <p><strong>Note:</strong> Your current flat policy is blind (no LiDAR/camera input). Add sensors when task demands it; retrain with sensor inputs for rough terrain.</p>
 
-      <h3> Control Architecture</h3>
+      <h3>🎮 Control Architecture</h3>
       <ol>
         <li><strong>Low-Level Controller</strong> (Unitree SDK) — Runs on G1's onboard MCU, handles joint PD control at 1-2 kHz</li>
         <li><strong>High-Level Policy</strong> (Your trained model) — Runs on Jetson Orin, outputs joint position targets at 50 Hz</li>
