@@ -308,9 +308,6 @@ action = session.run(None, {"obs": obs[None, :]})[0]
 send_to_low_level_controller(action)
       </pre>
 
-      <h3> Checkpoint Portability</h3>
-      <p>Checkpoints hosted on <a href="https://huggingface.co/DuongPhanHoai/g1-walking-policy" target="_blank" class="highlight-link">Hugging Face Hub</a> — one command download on any machine: <code>hf_hub_download("DuongPhanHoai/g1-walking-policy", "model_1698.pt")</code></p>
-
       <h3>🎮 Command Interface (How to Give Commands)</h3>
       <div class="specs-grid">
         <div class="spec-card"><div class="label">Joystick / Gamepad</div><div class="value">PS4/PS5 controller via Bluetooth → ROS 2 joy_node → /cmd_vel</div></div>
