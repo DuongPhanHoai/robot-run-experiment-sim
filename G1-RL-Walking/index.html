@@ -37,6 +37,15 @@
     .status-running { background: #fff3e0; color: #e65100; }
     .highlight-link { display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 6px 14px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4); }
     .highlight-link:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(102, 126, 234, 0.6); color: white; text-decoration: none; }
+    .story-box { background: linear-gradient(135deg, #f8f9fa 0%, #eef2f7 100%); border-left: 4px solid #667eea; padding: 24px; margin: 24px 0; border-radius: 8px; }
+    .story-box h3 { margin-top: 0; color: #1a1a2e; font-size: 1.3rem; }
+    .journey-timeline { display: flex; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+    .timeline-step { flex: 1; min-width: 200px; background: white; padding: 16px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); position: relative; }
+    .step-number { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; margin-bottom: 8px; font-size: 1.1rem; }
+    .specs-grid.compact { gap: 10px; }
+    .specs-grid.compact .spec-card { padding: 12px; }
+    .specs-grid.compact .label { font-size: 0.75rem; }
+    .specs-grid.compact .value { font-size: 0.95rem; }
   </style>
 </head>
 <body>
@@ -60,6 +69,26 @@
         <span class="tag">RSL-RL</span>
         <span class="tag">PhysX</span>
         <span class="tag">Windows Native</span>
+      </div>
+
+      <div class="story-box">
+        <h3>The Journey: From Falling to Running</h3>
+        <p>Imagine a humanoid robot that <strong>cannot walk</strong> — it falls immediately when you ask it to move. Now imagine that same robot, <strong>33 minutes later</strong>, walking confidently at <strong>3 m/s</strong> (10.8 km/h), responding to your joystick commands in real time.</p>
+        <p>That's what this experiment achieves: taking a Unitree G1 humanoid from <strong>unable to walk</strong> to <strong>stable locomotion at 3 m/s</strong> using pure reinforcement learning, with zero real-world data.</p>
+        <div class="journey-timeline">
+          <div class="timeline-step">
+            <span class="step-number">1</span>
+            <strong>Baseline (4 min)</strong><br>Train on 0–1 m/s → learns to stand, not fall
+          </div>
+          <div class="timeline-step">
+            <span class="step-number">2</span>
+            <strong>Fine-tune (29 min)</strong><br>Extend to 0–3 m/s → learns to run
+          </div>
+          <div class="timeline-step">
+            <span class="step-number">3</span>
+            <strong>Deploy</strong><br>Export ONNX → Jetson Orin → Real G1
+          </div>
+        </div>
       </div>
 
       <h3 style="margin-top: 24px;">📹 Quick Comparison</h3>
@@ -148,27 +177,27 @@
 
     <section>
       <h2>💻 Compute Configuration</h2>
-      <div class="specs-grid">
-        <div class="spec-card"><div class="label">CPU</div><div class="value">Intel Core i7-9700 (8C/8T, 3.0 GHz)</div></div>
-        <div class="spec-card"><div class="label">GPU</div><div class="value">NVIDIA GeForce RTX 3080 (10 GB VRAM)</div></div>
+      <div class="specs-grid compact">
+        <div class="spec-card"><div class="label">CPU</div><div class="value">i7-9700 (8C/8T, 3.0 GHz)</div></div>
+        <div class="spec-card"><div class="label">GPU</div><div class="value">RTX 3080 (10 GB VRAM)</div></div>
         <div class="spec-card"><div class="label">RAM</div><div class="value">32 GB DDR4</div></div>
-        <div class="spec-card"><div class="label">OS</div><div class="value">Windows 11 Pro (Build 26300)</div></div>
-        <div class="spec-card"><div class="label">Driver</div><div class="value">NVIDIA 616.64</div></div>
-        <div class="spec-card"><div class="label">Disk</div><div class="value">D: (109 GB free)</div></div>
+        <div class="spec-card"><div class="label">OS</div><div class="value">Win 11 Pro (26300)</div></div>
+        <div class="spec-card"><div class="label">Driver</div><div class="value">616.64</div></div>
+        <div class="spec-card"><div class="label">Disk</div><div class="value">D: 109 GB free</div></div>
       </div>
-      <p><strong>VRAM Note:</strong> 10 GB is below Isaac Sim's 16 GB minimum. Training uses <code>num_envs=50</code> (default) for evaluation; training may require <code>ROBOTS=1024</code> fallback if OOM occurs.</p>
+      <p style="font-size:0.85rem; color:#666;"><strong>VRAM Note:</strong> 10 GB < 16 GB min; uses <code>num_envs=50</code>; OOM fallback: <code>ROBOTS=1024</code></p>
     </section>
 
     <section>
       <h2>📦 Software Stack</h2>
-      <div class="specs-grid">
-        <div class="spec-card"><div class="label">Isaac Lab</div><div class="value">v3.0.0<div class="version-footnote">commit 0e073af</div></div></div>
-        <div class="spec-card"><div class="label">Isaac Sim</div><div class="value">6.2.0.0<div class="version-footnote">pinned</div></div></div>
-        <div class="spec-card"><div class="label">Physics</div><div class="value">PhysX<div class="version-footnote">ovphysx / isaacsim_physx</div></div></div>
-        <div class="spec-card"><div class="label">RL Library</div><div class="value">RSL-RL v5.5.1</div></div>
+      <div class="specs-grid compact">
+        <div class="spec-card"><div class="label">Isaac Lab</div><div class="value">v3.0.0<div class="version-footnote">0e073af</div></div></div>
+        <div class="spec-card"><div class="label">Isaac Sim</div><div class="value">6.2.0.0</div></div>
+        <div class="spec-card"><div class="label">Physics</div><div class="value">PhysX (ovphysx/isaacsim_physx)</div></div>
+        <div class="spec-card"><div class="label">RL</div><div class="value">RSL-RL 5.5.1</div></div>
         <div class="spec-card"><div class="label">Python</div><div class="value">3.12.16</div></div>
-        <div class="spec-card"><div class="label">Torch</div><div class="value">2.11.0+cu130<div class="version-footnote">CUDA 13.0</div></div></div>
-        <div class="spec-card"><div class="label">Package Mgr</div><div class="value">uv 0.14.0</div></div>
+        <div class="spec-card"><div class="label">Torch</div><div class="value">2.11+cu130</div></div>
+        <div class="spec-card"><div class="label">uv</div><div class="value">0.14.0</div></div>
         <div class="spec-card"><div class="label">Warp</div><div class="value">1.17.0</div></div>
         <div class="spec-card"><div class="label">Newton</div><div class="value">1.6.1</div></div>
       </div>
@@ -284,87 +313,8 @@ action = session.run(None, {"obs": obs[None, :]})[0]
 send_to_low_level_controller(action)
       </pre>
 
-      <h3>☁️ Checkpoint Portability (Moving Between Machines)</h3>
-      <p>Since you'll train on one machine and deploy on another (or iterate across machines), here are the best ways to sync checkpoints:</p>
-      
-      <h4>Option 1: Hugging Face Hub (Recommended)</h4>
-      <pre style="background:#1a1a2e; color:#e8e8e8; padding:16px; border-radius:8px; overflow-x:auto; font-size:0.85rem;">
-# On training machine
-pip install huggingface_hub
-huggingface-cli login
-from huggingface_hub import HfApi
-api = HfApi()
-api.upload_file(
-    path_or_fileobj="logs/rsl_rl/g1_flat/2027-01-02_11-15-51/model_1698.pt",
-    path_in_repo="model_1698.pt",
-    repo_id="your-username/g1-walking-policy",
-    repo_type="model",
-)
-
-# On robot/other machine
-from huggingface_hub import hf_hub_download
-checkpoint_path = hf_hub_download(
-    repo_id="your-username/g1-walking-policy",
-    filename="model_1698.pt",
-    local_dir="./checkpoints",
-)
-# Load with torch
-import torch
-checkpoint = torch.load(checkpoint_path, map_location="cuda")
-policy.load_state_dict(checkpoint["model_state_dict"])
-      </pre>
-      <p><strong>Why:</strong> Free, versioned, private repos available, works on Jetson, `hf_hub_download` handles caching.</p>
-
-      <h4>Option 2: Google Cloud Storage (S3-Compatible)</h4>
-      <pre style="background:#1a1a2e; color:#e8e8e8; padding:16px; border-radius:8px; overflow-x:auto; font-size:0.85rem;">
-# Setup (one-time)
-gcloud auth login
-gsutil mb gs://my-g1-checkpoints
-
-# Upload
-gsutil cp logs/rsl_rl/g1_flat/.../model_1698.pt gs://my-g1-checkpoints/
-
-# Download on any machine
-gsutil cp gs://my-g1-checkpoints/model_1698.pt .
-# Or via boto3 (S3 API)
-import boto3
-s3 = boto3.client('s3', endpoint_url='https://storage.googleapis.com')
-s3.download_file('my-g1-checkpoints', 'model_1698.pt', 'model_1698.pt')
-      </pre>
-
-      <h4>Option 3: GitHub Releases (Small Checkpoints &lt;2GB)</h4>
-      <pre style="background:#1a1a2e; color:#e8e8e8; padding:16px; border-radius:8px; overflow-x:auto; font-size:0.85rem;">
-# Create release via GitHub UI or CLI
-gh release create v1.0-model logs/rsl_rl/g1_flat/.../model_1698.pt
-
-# Download
-gh release download v1.0-model -p "model_1698.pt"
-# Or direct URL: https://github.com/user/repo/releases/download/v1.0-model/model_1698.pt
-      </pre>
-
-      <h4>Quick Comparison</h4>
-      <table style="width:100%; border-collapse:collapse; margin:12px 0; font-size:0.9rem;">
-        <thead><tr style="background:#f0f0f0;"><th style="padding:8px; border:1px solid #ddd;">Method</th><th style="padding:8px; border:1px solid #ddd;">Max Size</th><th style="padding:8px; border:1px solid #ddd;">Auto-download</th><th style="padding:8px; border:1px solid #ddd;">Versioning</th><th style="padding:8px; border:1px solid #ddd;">Best For</th></tr></thead>
-        <tbody>
-          <tr><td style="padding:8px; border:1px solid #ddd;">Hugging Face Hub</td><td style="padding:8px; border:1px solid #ddd;">Unlimited</td><td style="padding:8px; border:1px solid #ddd;">✅ <code>hf_hub_download</code></td><td style="padding:8px; border:1px solid #ddd;">✅ Git-like</td><td style="padding:8px; border:1px solid #ddd;"><strong>ML checkpoints, cross-machine</strong></td></tr>
-          <tr><td style="padding:8px; border:1px solid #ddd;">Google Cloud Storage</td><td style="padding:8px; border:1px solid #ddd;">Unlimited</td><td style="padding:8px; border:1px solid #ddd;">✅ gsutil/boto3</td><td style="padding:8px; border:1px solid #ddd;">✅ Object versioning</td><td style="padding:8px; border:1px solid #ddd;">Production, large files</td></tr>
-          <tr><td style="padding:8px; border:1px solid #ddd;">GitHub Releases</td><td style="padding:8px; border:1px solid #ddd;">2GB/file</td><td style="padding:8px; border:1px solid #ddd;">✅ gh CLI</td><td style="padding:8px; border:1px solid #ddd;">✅ Tags</td><td style="padding:8px; border:1px solid #ddd;">Open source, small models</td></tr>
-          <tr><td style="padding:8px; border:1px solid #ddd;">scp/rsync</td><td style="padding:8px; border:1px solid #ddd;">Network</td><td style="padding:8px; border:1px solid #ddd;">❌ Manual</td><td style="padding:8px; border:1px solid #ddd;">❌</td><td style="padding:8px; border:1px solid #ddd;">Same LAN, one-off</td></tr>
-        </tbody>
-      </table>
-
-      <h4>🎯 Recommendation for Your Case</h4>
-      <div class="admonition">
-        <div class="admonition-title">✅ Use Hugging Face Hub</div>
-        <p>You train on Machine A, deploy on Machine B (robot), maybe iterate on Machine C. HF Hub gives you:</p>
-        <ul>
-          <li>Free private repos (with paid plan) or public</li>
-          <li><code>hf_hub_download</code> works on Jetson, caches automatically</li>
-          <li>Version history — rollback to previous checkpoint</li>
-          <li>Works in Colab, local, remote SSH, CI/CD</li>
-          <li>One command upload/download</li>
-        </ul>
-      </div>
+      <h3>☁️ Checkpoint Portability</h3>
+      <p>Checkpoints hosted on <a href="https://huggingface.co/DuongPhanHoai/g1-walking-policy" target="_blank" class="highlight-link">Hugging Face Hub</a> — one command download on any machine: <code>hf_hub_download("DuongPhanHoai/g1-walking-policy", "model_1698.pt")</code></p>
 
       <h3>🎮 Command Interface (How to Give Commands)</h3>
       <div class="specs-grid">
