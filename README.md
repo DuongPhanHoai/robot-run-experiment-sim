@@ -141,6 +141,16 @@ uv run --extra isaacsim --extra rsl-rl --extra ovphysx python -m isaaclab train 
 
 ---
 
+## Quick Links
+
+- **Live Demo:** https://duongphanhao.github.io/robot-run-experiment-sim/
+- **GitHub Repository:** https://github.com/DuongPhanHoai/robot-run-experiment-sim
+- **Hugging Face Checkpoints:** https://huggingface.co/DuongPhanHoai/g1-walking-policy
+- **GitHub Actions:** https://github.com/DuongPhanHoai/robot-run-experiment-sim/actions
+- **G1-RL-Walking Details:** ./G1-RL-Walking/
+
+---
+
 ## License
 
 Apache-2.0
