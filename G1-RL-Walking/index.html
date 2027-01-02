@@ -49,8 +49,8 @@
       <p><strong>Task:</strong> <code>Isaac-Velocity-Flat-G1</code> (Isaac Lab core task)</p>
       <p><strong>Physics Backend:</strong> PhysX via Isaac Sim 6.2 (OvPhysX for headless, Isaac Sim PhysX when Kit required)</p>
       <p><strong>RL Library:</strong> RSL-RL (PPO)</p>
-      <p><strong>Training Change:</strong> Command velocity range extended from <code>lin_vel_x=(0.0, 1.0)</code> → <code>(0.0, 3.0)</code> with curriculum mixing to preserve original walking behavior.</p>
-      <p><strong>Evaluation:</strong> Identical test conditions before/after training — same task, same physics, same checkpoint loading mechanism.</p>
+      <p><strong>Training Change:</strong> Command velocity range extended from <code>lin_vel_x=(0.0, 1.0)</code> → <code>(0.0, 3.0)</code> with curriculum mixing to preserve original walking behavior.</      <p><strong>Evaluation:</strong> Identical test conditions before/after training — same task, same physics, same checkpoint loading mechanism.</p>
+      <p><strong>AI Support:</strong> NVIDIA Nemotron 3 Ultra 550B A55B</p>
       <div class="tags">
         <span class="tag">Isaac Lab 3.0</span>
         <span class="tag">Isaac Sim 6.2</span>
@@ -225,11 +225,28 @@
         <div class="spec-card"><div class="label">Onboard Compute</div><div class="value">Jetson Orin NX 16GB / AGX Orin 64GB (Unitree default)</div></div>
         <div class="spec-card"><div class="label">IMU</div><div class="value">Built-in (VectorNav VN-100 or similar)</div></div>
         <div class="spec-card"><div class="label">Joint Encoders</div><div class="value">Built-in (37 joints, absolute/relative)</div></div>
-        <div class="spec-card"><div class="label">LiDAR (optional)</div><div class="value">Livox Mid-360 or similar for terrain</div></div>
-        <div class="spec-card"><div class="label">Camera (optional)</div><div class="value">Intel RealSense D455 or similar</div></div>
+        <div class="spec-card"><div class="label">LiDAR</div><div class="value">Livox Mid-360 / Hesai XT16 — terrain mapping, obstacle avoidance</div></div>
+        <div class="spec-card"><div class="label">Camera</div><div class="value">Intel RealSense D455 / Orbbec Gemini — visual nav, object detection</div></div>
         <div class="spec-card"><div class="label">Wireless</div><div class="value">WiFi 6 / 5G for telemetry & commands</div></div>
         <div class="spec-card"><div class="label">Emergency Stop</div><div class="value">Hardware E-stop (mandatory)</div></div>
       </div>
+
+      <h3>🔍 Sensor Roles: LiDAR vs Camera</h3>
+      <div class="specs-grid">
+        <div class="spec-card"><div class="label">LiDAR</div><div class="value">3D point cloud → terrain map, obstacle detection, cliff/edge detection, SLAM localization</div></div>
+        <div class="spec-card"><div class="label">Camera (RGB-D)</div><div class="value">Semantic perception → object detection, door/sign recognition, visual servoing, human interaction</div></div>
+      </div>
+      <h4>When Do You Need Each?</h4>
+      <table style="width:100%; border-collapse:collapse; margin:12px 0; font-size:0.9rem;">
+        <thead><tr style="background:#f0f0f0;"><th style="padding:8px; border:1px solid #ddd;">Scenario</th><th style="padding:8px; border:1px solid #ddd;">LiDAR</th><th style="padding:8px; border:1px solid #ddd;">Camera</th></tr></thead>
+        <tbody>
+          <tr><td style="padding:8px; border:1px solid #ddd;">Flat lab floor, joystick</td><td style="padding:8px; border:1px solid #ddd;">❌</td><td style="padding:8px; border:1px solid #ddd;">❌</td></tr>
+          <tr><td style="padding:8px; border:1px solid #ddd;">Office with chairs/cables</td><td style="padding:8px; border:1px solid #ddd;">✅</td><td style="padding:8px; border:1px solid #ddd;">✅</td></tr>
+          <tr><td style="padding:8px; border:1px solid #ddd;">Outdoor / rough terrain</td><td style="padding:8px; border:1px solid #ddd;">✅ Required</td><td style="padding:8px; border:1px solid #ddd;">✅ Helpful</td></tr>
+          <tr><td style="padding:8px; border:1px solid #ddd;">Autonomous nav (no joystick)</td><td style="padding:8px; border:1px solid #ddd;">✅ Required</td><td style="padding:8px; border:1px solid #ddd;">✅ Required</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Note:</strong> Your current flat policy is blind (no LiDAR/camera input). Add sensors when task demands it; retrain with sensor inputs for rough terrain.</p>
 
       <h3>🏗️ Control Architecture</h3>
       <ol>
@@ -254,6 +271,88 @@ obs = get_observation()  # 123-dim
 action = session.run(None, {"obs": obs[None, :]})[0]
 send_to_low_level_controller(action)
       </pre>
+
+      <h3>☁️ Checkpoint Portability (Moving Between Machines)</h3>
+      <p>Since you'll train on one machine and deploy on another (or iterate across machines), here are the best ways to sync checkpoints:</p>
+      
+      <h4>Option 1: Hugging Face Hub (Recommended)</h4>
+      <pre style="background:#1a1a2e; color:#e8e8e8; padding:16px; border-radius:8px; overflow-x:auto; font-size:0.85rem;">
+# On training machine
+pip install huggingface_hub
+huggingface-cli login
+from huggingface_hub import HfApi
+api = HfApi()
+api.upload_file(
+    path_or_fileobj="logs/rsl_rl/g1_flat/2027-01-02_11-15-51/model_1698.pt",
+    path_in_repo="model_1698.pt",
+    repo_id="your-username/g1-walking-policy",
+    repo_type="model",
+)
+
+# On robot/other machine
+from huggingface_hub import hf_hub_download
+checkpoint_path = hf_hub_download(
+    repo_id="your-username/g1-walking-policy",
+    filename="model_1698.pt",
+    local_dir="./checkpoints",
+)
+# Load with torch
+import torch
+checkpoint = torch.load(checkpoint_path, map_location="cuda")
+policy.load_state_dict(checkpoint["model_state_dict"])
+      </pre>
+      <p><strong>Why:</strong> Free, versioned, private repos available, works on Jetson, `hf_hub_download` handles caching.</p>
+
+      <h4>Option 2: Google Cloud Storage (S3-Compatible)</h4>
+      <pre style="background:#1a1a2e; color:#e8e8e8; padding:16px; border-radius:8px; overflow-x:auto; font-size:0.85rem;">
+# Setup (one-time)
+gcloud auth login
+gsutil mb gs://my-g1-checkpoints
+
+# Upload
+gsutil cp logs/rsl_rl/g1_flat/.../model_1698.pt gs://my-g1-checkpoints/
+
+# Download on any machine
+gsutil cp gs://my-g1-checkpoints/model_1698.pt .
+# Or via boto3 (S3 API)
+import boto3
+s3 = boto3.client('s3', endpoint_url='https://storage.googleapis.com')
+s3.download_file('my-g1-checkpoints', 'model_1698.pt', 'model_1698.pt')
+      </pre>
+
+      <h4>Option 3: GitHub Releases (Small Checkpoints &lt;2GB)</h4>
+      <pre style="background:#1a1a2e; color:#e8e8e8; padding:16px; border-radius:8px; overflow-x:auto; font-size:0.85rem;">
+# Create release via GitHub UI or CLI
+gh release create v1.0-model logs/rsl_rl/g1_flat/.../model_1698.pt
+
+# Download
+gh release download v1.0-model -p "model_1698.pt"
+# Or direct URL: https://github.com/user/repo/releases/download/v1.0-model/model_1698.pt
+      </pre>
+
+      <h4>Quick Comparison</h4>
+      <table style="width:100%; border-collapse:collapse; margin:12px 0; font-size:0.9rem;">
+        <thead><tr style="background:#f0f0f0;"><th style="padding:8px; border:1px solid #ddd;">Method</th><th style="padding:8px; border:1px solid #ddd;">Max Size</th><th style="padding:8px; border:1px solid #ddd;">Auto-download</th><th style="padding:8px; border:1px solid #ddd;">Versioning</th><th style="padding:8px; border:1px solid #ddd;">Best For</th></tr></thead>
+        <tbody>
+          <tr><td style="padding:8px; border:1px solid #ddd;">Hugging Face Hub</td><td style="padding:8px; border:1px solid #ddd;">Unlimited</td><td style="padding:8px; border:1px solid #ddd;">✅ <code>hf_hub_download</code></td><td style="padding:8px; border:1px solid #ddd;">✅ Git-like</td><td style="padding:8px; border:1px solid #ddd;"><strong>ML checkpoints, cross-machine</strong></td></tr>
+          <tr><td style="padding:8px; border:1px solid #ddd;">Google Cloud Storage</td><td style="padding:8px; border:1px solid #ddd;">Unlimited</td><td style="padding:8px; border:1px solid #ddd;">✅ gsutil/boto3</td><td style="padding:8px; border:1px solid #ddd;">✅ Object versioning</td><td style="padding:8px; border:1px solid #ddd;">Production, large files</td></tr>
+          <tr><td style="padding:8px; border:1px solid #ddd;">GitHub Releases</td><td style="padding:8px; border:1px solid #ddd;">2GB/file</td><td style="padding:8px; border:1px solid #ddd;">✅ gh CLI</td><td style="padding:8px; border:1px solid #ddd;">✅ Tags</td><td style="padding:8px; border:1px solid #ddd;">Open source, small models</td></tr>
+          <tr><td style="padding:8px; border:1px solid #ddd;">scp/rsync</td><td style="padding:8px; border:1px solid #ddd;">Network</td><td style="padding:8px; border:1px solid #ddd;">❌ Manual</td><td style="padding:8px; border:1px solid #ddd;">❌</td><td style="padding:8px; border:1px solid #ddd;">Same LAN, one-off</td></tr>
+        </tbody>
+      </table>
+
+      <h4>🎯 Recommendation for Your Case</h4>
+      <div class="admonition">
+        <div class="admonition-title">✅ Use Hugging Face Hub</div>
+        <p>You train on Machine A, deploy on Machine B (robot), maybe iterate on Machine C. HF Hub gives you:</p>
+        <ul>
+          <li>Free private repos (with paid plan) or public</li>
+          <li><code>hf_hub_download</code> works on Jetson, caches automatically</li>
+          <li>Version history — rollback to previous checkpoint</li>
+          <li>Works in Colab, local, remote SSH, CI/CD</li>
+          <li>One command upload/download</li>
+        </ul>
+      </div>
 
       <h3>🎮 Command Interface (How to Give Commands)</h3>
       <div class="specs-grid">
@@ -311,6 +410,48 @@ send_to_low_level_controller(action)
         <li>Deploy to robot, test with E-stop in hand</li>
         <li>Gradually increase velocity commands</li>
       </ol>
+    </section>
+
+    <section id="github-pages">
+      <h2>🌐 Publish as Live Doc (GitHub Pages)</h2>
+      <p>Host this HTML as a live documentation site on GitHub Pages for free.</      <h3>Quick Setup</h3>
+      <ol>
+        <li><strong>Enable Pages:</strong> Repo Settings → Pages → Source: "Deploy from a branch" → Branch: <code>G1-Fine-Tune</code> → Folder: <code>/G1-RL-Walking</code></li>
+        <li><strong>Wait 1-2 min</strong> for deployment</li>
+        <li><strong>Live URL:</strong> <code>https://<your-username>.github.io/robot-run-experiment-sim/G1-RL-Walking/</code></li>
+      </ol>
+
+      <h3>Auto-Deploy on Push (GitHub Actions)</h3>
+      <pre style="background:#1a1a2e; color:#e8e8e8; padding:16px; border-radius:8px; overflow-x:auto; font-size:0.85rem;">
+# .github/workflows/pages.yml
+name: Deploy to GitHub Pages
+on:
+  push:
+    branches: [G1-Fine-Tune]
+    paths: [G1-RL-Walking/**]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: G1-RL-Walking
+      - uses: actions/deploy-pages@v4
+      </pre>
+      <p>Then: Settings → Pages → Source: "GitHub Actions"</p>
+
+      <h3>Custom Domain (Optional)</h3>
+      <ul>
+        <li>Add <code>CNAME</code> file to <code>G1-RL-Walking/</code> with your domain</li>
+        <li>Configure DNS: CNAME → <code>&lt;username&gt;.github.io</code></li>
+        <li>Enable "Enforce HTTPS" in Pages settings</li>
+      </ul>
     </section>
 
     <footer>
