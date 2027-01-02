@@ -52,7 +52,7 @@
   <div class="container">
     <header>
       <h1><a href="https://github.com/DuongPhanHoai/robot-run-experiment-sim" target="_blank" rel="noopener" style="color: #667eea; text-decoration: underline;">Unitree G1 Velocity Flat — Fine-Tuning</a></h1>
-      <p class="subtitle">Extending the pretrained policy's forward velocity range from <code>lin_vel_x=[0.0, 1.0]</code> to <code>[0.0, 3.0]</code> while retaining original walking skills, evaluated on Windows with Isaac Lab + PhysX.</p>
+      <p class="subtitle">Extending the pretrained policy's velocity range from <code>lin_vel_x=[0.0, 1.0]</code> to <code>[0.0, 3.0]</code> via RSL-RL PPO curriculum fine-tuning on Windows with Isaac Lab 3.0 + PhysX <a href="https://github.com/isaac-for-healthcare" target="_blank" rel="noopener" style="color: #667eea; text-decoration: underline;">(supported by Isaac for Healthcare)</a>.</p>
     </header>
 
     <section>
@@ -67,14 +67,32 @@
         </video>
       </div>
 
-      <div class="specs-grid" style="margin-top: 24px;">
-        <div class="spec-card"><div class="label">Purpose</div><div class="value">Train G1 from unable to walk → walking at 3 m/s</div></div>
-        <div class="spec-card"><div class="label">Task</div><div class="value"><code>Isaac-Velocity-Flat-G1</code></div></div>
-        <div class="spec-card"><div class="label">Physics</div><div class="value">PhysX (Isaac Sim 6.2)</div></div>
-        <div class="spec-card"><div class="label">RL Library</div><div class="value">RSL-RL (PPO)</div></div>
-        <div class="spec-card"><div class="label">Training Change</div><div class="value"><code>lin_vel_x: 0–1 → 0–3 m/s</code> (curriculum)</div></div>
-        <div class="spec-card"><div class="label">Evaluation</div><div class="value">Identical conditions before/after</div></div>
-      </div>
+      <ul class="overview-list" style="margin-top: 24px; padding-left: 0; list-style: none;">
+        <li style="margin-bottom: 12px; display: flex; align-items: baseline; gap: 12px;">
+          <span style="font-size: 1.2rem;">🎯</span>
+          <strong>Purpose:</strong> Train Unitree G1 from <strong>unable to walk</strong> to <strong>walking stably at 3 m/s</strong> using reinforcement learning.
+        </li>
+        <li style="margin-bottom: 12px; display: flex; align-items: baseline; gap: 12px;">
+          <span style="font-size: 1.2rem;">📋</span>
+          <strong>Task:</strong> <code>Isaac-Velocity-Flat-G1</code> (Isaac Lab core task)
+        </li>
+        <li style="margin-bottom: 12px; display: flex; align-items: baseline; gap: 12px;">
+          <span style="font-size: 1.2rem;">⚙️</span>
+          <strong>Physics Backend:</strong> PhysX via Isaac Sim 6.2 (OvPhysX headless / Isaac Sim PhysX with Kit)
+        </li>
+        <li style="margin-bottom: 12px; display: flex; align-items: baseline; gap: 12px;">
+          <span style="font-size: 1.2rem;">🤖</span>
+          <strong>RL Library:</strong> RSL-RL (PPO)
+        </li>
+        <li style="margin-bottom: 12px; display: flex; align-items: baseline; gap: 12px;">
+          <span style="font-size: 1.2rem;">📈</span>
+          <strong>Training Change:</strong> Command velocity range extended from <code>lin_vel_x=[0.0, 1.0]</code> to <code>[0.0, 3.0]</code> with curriculum mixing to preserve walking skills.
+        </li>
+        <li style="margin-bottom: 12px; display: flex; align-items: baseline; gap: 12px;">
+          <span style="font-size: 1.2rem;">📊</span>
+          <strong>Evaluation:</strong> Identical test conditions before/after training — same task, same physics, same checkpoint loading mechanism.
+        </li>
+      </ul>
 
       <div class="tags" style="margin-top: 16px;">
         <span class="tag">Isaac Lab 3.0</span>
@@ -177,30 +195,30 @@
 
     <section>
       <h2>💻 Compute Configuration</h2>
-      <div class="specs-grid compact">
-        <div class="spec-card"><div class="label">CPU</div><div class="value">i7-9700 (8C/8T, 3.0 GHz)</div></div>
-        <div class="spec-card"><div class="label">GPU</div><div class="value">RTX 3080 (10 GB VRAM)</div></div>
-        <div class="spec-card"><div class="label">RAM</div><div class="value">32 GB DDR4</div></div>
-        <div class="spec-card"><div class="label">OS</div><div class="value">Win 11 Pro (26300)</div></div>
-        <div class="spec-card"><div class="label">Driver</div><div class="value">616.64</div></div>
-        <div class="spec-card"><div class="label">Disk</div><div class="value">D: 109 GB free</div></div>
-      </div>
-      <p style="font-size:0.85rem; color:#666;"><strong>VRAM Note:</strong> 10 GB < 16 GB min; uses <code>num_envs=50</code>; OOM fallback: <code>ROBOTS=1024</code></p>
+      <ul class="config-list" style="margin-top: 12px; padding-left: 20px;">
+        <li><strong>CPU:</strong> i7-9700 (8C/8T, 3.0 GHz)</li>
+        <li><strong>GPU:</strong> RTX 3080 (10 GB VRAM)</li>
+        <li><strong>RAM:</strong> 32 GB DDR4</li>
+        <li><strong>OS:</strong> Win 11 Pro (26300)</li>
+        <li><strong>Driver:</strong> 616.64</li>
+        <li><strong>Disk:</strong> D: 109 GB free</li>
+      </ul>
+      <p style="font-size:0.85rem; color:#666; margin-top: 8px;"><strong>VRAM Note:</strong> 10 GB < 16 GB min; uses <code>num_envs=50</code>; OOM fallback: <code>ROBOTS=1024</code></p>
     </section>
 
     <section>
       <h2>📦 Software Stack</h2>
-      <div class="specs-grid compact">
-        <div class="spec-card"><div class="label">Isaac Lab</div><div class="value">v3.0.0<div class="version-footnote">0e073af</div></div></div>
-        <div class="spec-card"><div class="label">Isaac Sim</div><div class="value">6.2.0.0</div></div>
-        <div class="spec-card"><div class="label">Physics</div><div class="value">PhysX (ovphysx/isaacsim_physx)</div></div>
-        <div class="spec-card"><div class="label">RL</div><div class="value">RSL-RL 5.5.1</div></div>
-        <div class="spec-card"><div class="label">Python</div><div class="value">3.12.16</div></div>
-        <div class="spec-card"><div class="label">Torch</div><div class="value">2.11+cu130</div></div>
-        <div class="spec-card"><div class="label">uv</div><div class="value">0.14.0</div></div>
-        <div class="spec-card"><div class="label">Warp</div><div class="value">1.17.0</div></div>
-        <div class="spec-card"><div class="label">Newton</div><div class="value">1.6.1</div></div>
-      </div>
+      <ul class="config-list" style="margin-top: 12px; padding-left: 20px;">
+        <li><strong>Isaac Lab:</strong> v3.0.0 <span class="version-footnote">0e073af</span></li>
+        <li><strong>Isaac Sim:</strong> 6.2.0.0</li>
+        <li><strong>Physics:</strong> PhysX (ovphysx / isaacsim_physx)</li>
+        <li><strong>RL:</strong> RSL-RL 5.5.1</li>
+        <li><strong>Python:</strong> 3.12.16</li>
+        <li><strong>Torch:</strong> 2.11+cu130</li>
+        <li><strong>uv:</strong> 0.14.0</li>
+        <li><strong>Warp:</strong> 1.17.0</li>
+        <li><strong>Newton:</strong> 1.6.1</li>
+      </ul>
     </section>
 
     <section>
