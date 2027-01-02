@@ -99,7 +99,7 @@
           Your browser does not support the video tag.
         </video>
       </div>
-      <p style="font-size: 0.9rem; color: #888;">Full results in <a href="#results-videos">Results Videos</a> section below.</p>
+      <p style="font-size: 0.9rem; color: #888;">Individual videos below.</p>
     </section>
 
     <section id="results-videos">
@@ -121,15 +121,6 @@
             <source src="g1_after_training_final.mp4" type="video/mp4">
           </video>
         </div>
-      </div>
-      
-      <h3 style="margin-top: 24px;">📹 Labeled Comparison (with titles)</h3>
-      <p>Same side-by-side comparison with <strong>Before Train</strong> / <strong>After Train</strong> labels</p>
-      <div class="video-wrapper">
-        <video controls>
-          <source src="g1_labeled_comparison.mp4" type="video/mp4">
-          Your browser does not support the video tag.
-        </video>
       </div>
     </section>
 
@@ -382,31 +373,6 @@ send_to_low_level_controller(action)
         <li><strong>Wait 1-2 min</strong> for deployment</li>
         <li><strong>Live URL:</strong> <code>https://<your-username>.github.io/robot-run-experiment-sim/G1-RL-Walking/</code></li>
       </ol>
-
-      <h3>Auto-Deploy on Push (GitHub Actions)</h3>
-      <pre style="background:#1a1a2e; color:#e8e8e8; padding:16px; border-radius:8px; overflow-x:auto; font-size:0.85rem;">
-# .github/workflows/pages.yml
-name: Deploy to GitHub Pages
-on:
-  push:
-    branches: [G1-Fine-Tune]
-    paths: [G1-RL-Walking/**]
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v4
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: G1-RL-Walking
-      - uses: actions/deploy-pages@v4
-      </pre>
-      <p>Then: Settings → Pages → Source: "GitHub Actions"</p>
 
       <h3>Custom Domain (Optional)</h3>
       <ul>
