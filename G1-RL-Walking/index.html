@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -51,16 +51,18 @@
 <body>
   <div class="container">
     <header>
-      <h1>Unitree G1 Velocity Flat â€” Fine-Tuning</h1>
+      <h1>Unitree G1 Velocity Flat — Fine-Tuning</h1>
       <p class="subtitle">Extending the pretrained policy's forward velocity range from <code>lin_vel_x=[0.0, 1.0]</code> to <code>[0.0, 3.0]</code> while retaining original walking skills, evaluated on Windows with Isaac Lab + PhysX.</p>
     </header>
 
     <section>
-      <h2>ðŸ“‹ Experiment Overview</h2>
-      <p><strong>Purpose:</strong> Train a Unitree G1 humanoid from <strong>unable to walk</strong> to <strong>walking stably at up to 3 m/s</strong> using reinforcement learning.</      <p><strong>Task:</strong> <code>Isaac-Velocity-Flat-G1</code> (Isaac Lab core task)</p>
+      <h2>📋 Experiment Overview</h2>
+      <p><strong>Purpose:</strong> Train a Unitree G1 humanoid from <strong>unable to walk</strong> to <strong>walking stably at up to 3 m/s</strong> using reinforcement learning.</p>
+      <p><strong>Task:</strong> <code>Isaac-Velocity-Flat-G1</code> (Isaac Lab core task)</p>
       <p><strong>Physics Backend:</strong> PhysX via Isaac Sim 6.2 (OvPhysX for headless, Isaac Sim PhysX when Kit required)</p>
       <p><strong>RL Library:</strong> RSL-RL (PPO)</p>
-      <p><strong>Training Change:</strong> Command velocity range extended from <code>lin_vel_x=(0.0, 1.0)</code> â†’ <code>(0.0, 3.0)</code> with curriculum mixing to preserve original walking behavior.</      <p><strong>Evaluation:</strong> Identical test conditions before/after training â€” same task, same physics, same checkpoint loading mechanism.</p>
+      <p><strong>Training Change:</strong> Command velocity range extended from <code>lin_vel_x=(0.0, 1.0)</code> → <code>(0.0, 3.0)</code> with curriculum mixing to preserve original walking behavior.</p>
+      <p><strong>Evaluation:</strong> Identical test conditions before/after training — same task, same physics, same checkpoint loading mechanism.</p>
       <p><strong>AI Support:</strong> <a href="https://github.com/DuongPhanHoai/robot-run-experiment-sim" target="_blank" rel="noopener" class="highlight-link">NVIDIA NIM Microservices</a></p>
       <p><strong>Repository:</strong> <a href="https://github.com/DuongPhanHoai/robot-run-experiment-sim" target="_blank" rel="noopener" class="highlight-link">GitHub Repository</a></p>
       <div class="tags">
@@ -73,26 +75,26 @@
 
       <div class="story-box">
         <h3>The Journey: From Falling to Running</h3>
-        <p>Imagine a humanoid robot that <strong>cannot walk</strong> â€” it falls immediately when you ask it to move. Now imagine that same robot, <strong>33 minutes later</strong>, walking confidently at <strong>3 m/s</strong> (10.8 km/h), responding to your joystick commands in real time.</p>
+        <p>Imagine a humanoid robot that <strong>cannot walk</strong> — it falls immediately when you ask it to move. Now imagine that same robot, <strong>33 minutes later</strong>, walking confidently at <strong>3 m/s</strong> (10.8 km/h), responding to your joystick commands in real time.</p>
         <p>That's what this experiment achieves: taking a Unitree G1 humanoid from <strong>unable to walk</strong> to <strong>stable locomotion at 3 m/s</strong> using pure reinforcement learning, with zero real-world data.</p>
         <div class="journey-timeline">
           <div class="timeline-step">
             <span class="step-number">1</span>
-            <strong>Baseline (4 min)</strong><br>Train on 0â€“1 m/s â†’ learns to stand, not fall
+            <strong>Baseline (4 min)</strong><br>Train on 0–1 m/s → learns to stand, not fall
           </div>
           <div class="timeline-step">
             <span class="step-number">2</span>
-            <strong>Fine-tune (29 min)</strong><br>Extend to 0â€“3 m/s â†’ learns to run
+            <strong>Fine-tune (29 min)</strong><br>Extend to 0–3 m/s → learns to run
           </div>
           <div class="timeline-step">
             <span class="step-number">3</span>
-            <strong>Deploy</strong><br>Export ONNX â†’ Jetson Orin â†’ Real G1
+            <strong>Deploy</strong><br>Export ONNX → Jetson Orin → Real G1
           </div>
         </div>
       </div>
 
-      <h3 style="margin-top: 24px;">ðŸ“¹ Quick Comparison</h3>
-      <p>Side-by-side: Baseline (0-1 m/s, <strong>before training â€” cannot walk</strong>) vs Fine-tuned (0-3 m/s, <strong>after training â€” walks stably</strong>)</p>
+      <h3 style="margin-top: 24px;">📹 Quick Comparison</h3>
+      <p>Baseline (0&ndash;1 m/s; before training: cannot walk) vs. fine-tuned (0&ndash;3 m/s; after training: walks stably).</p>
       <div class="video-wrapper">
         <video controls>
           <source src="g1_labeled_comparison.mp4" type="video/mp4">
@@ -103,19 +105,19 @@
     </section>
 
     <section id="results-videos">
-      <h2>ðŸŽ¬ Results Videos</h2>
+      <h2>🎬 Results Videos</h2>
       
       <h3>Individual Videos</h3>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0;">
         <div>
-          <h4>Before Training â€” Cannot Walk</h4>
+          <h4>Before Training — Cannot Walk</h4>
           <p>Velocity range: <code>lin_vel_x=[0.0, 1.0]</code> | 200 iterations | Falls immediately</p>
           <video controls>
             <source src="g1_before_training.mp4" type="video/mp4">
           </video>
         </div>
         <div>
-          <h4>After Training â€” Walks Stably</h4>
+          <h4>After Training — Walks Stably</h4>
           <p>Velocity range: <code>lin_vel_x=[0.0, 3.0]</code> | 1500 iterations (from baseline) | Walks at 3 m/s</p>
           <video controls>
             <source src="g1_after_training_final.mp4" type="video/mp4">
@@ -125,7 +127,7 @@
     </section>
 
     <section>
-      <h2>ðŸ¤– Robot: Unitree G1</h2>
+      <h2>🤖 Robot: Unitree G1</h2>
       <div class="specs-grid">
         <div class="spec-card"><div class="label">Configuration</div><div class="value">G1 Flat (minimal)</div></div>
         <div class="spec-card"><div class="label">DoF</div><div class="value">37 (joint_pos actions)</div></div>
@@ -134,40 +136,40 @@
       </div>
       <h3>Observation Space (Policy Group)</h3>
       <ul>
-        <li><code>base_lin_vel</code> â€” 3D linear velocity (world frame)</li>
-        <li><code>base_ang_vel</code> â€” 3D angular velocity (world frame)</li>
-        <li><code>projected_gravity</code> â€” 3D gravity vector projected to body frame</li>
-        <li><code>velocity_commands</code> â€” 3D commanded velocity (lin_vel_x, lin_vel_y, ang_vel_z)</li>
-        <li><code>joint_pos</code> â€” 37 joint positions</li>
-        <li><code>joint_vel</code> â€” 37 joint velocities</li>
-        <li><code>actions</code> â€” 37 previous actions</li>
+        <li><code>base_lin_vel</code> — 3D linear velocity (world frame)</li>
+        <li><code>base_ang_vel</code> — 3D angular velocity (world frame)</li>
+        <li><code>projected_gravity</code> — 3D gravity vector projected to body frame</li>
+        <li><code>velocity_commands</code> — 3D commanded velocity (lin_vel_x, lin_vel_y, ang_vel_z)</li>
+        <li><code>joint_pos</code> — 37 joint positions</li>
+        <li><code>joint_vel</code> — 37 joint velocities</li>
+        <li><code>actions</code> — 37 previous actions</li>
       </ul>
       <h3>Action Space</h3>
       <ul>
-        <li>Joint position targets (37 DoF) â€” PD-controlled by low-level controller</li>
+        <li>Joint position targets (37 DoF) — PD-controlled by low-level controller</li>
         <li>Action rate penalty (<code>action_rate_l2</code> weight: -0.005) encourages smoothness</li>
         <li>Torque penalty on hip/knee joints (<code>dof_torques_l2</code> weight: -2e-6)</li>
       </ul>
     </section>
 
     <section>
-      <h2>ðŸ”„ Input â†’ Control Flow</h2>
+      <h2>🔄 Input → Control Flow</h2>
       <ol>
-        <li><strong>Command Generator</strong> samples <code>lin_vel_x âˆˆ [0.0, 3.0]</code>, <code>lin_vel_y âˆˆ [-0.5, 0.5]</code>, <code>ang_vel_z âˆˆ [-1.0, 1.0]</code> at reset</li>
+        <li><strong>Command Generator</strong> samples <code>lin_vel_x ∈ [0.0, 3.0]</code>, <code>lin_vel_y ∈ [-0.5, 0.5]</code>, <code>ang_vel_z ∈ [-1.0, 1.0]</code> at reset</li>
         <li><strong>Observation Manager</strong> constructs 123-dim policy input at 50 Hz (env step = 0.02s, physics step = 0.005s)</li>
-        <li><strong>Policy Network</strong> (MLP: 256â†’128â†’128) outputs 37-dim joint position targets</li>
+        <li><strong>Policy Network</strong> (MLP: 256→128→128) outputs 37-dim joint position targets</li>
         <li><strong>Low-Level PD Controller</strong> (Isaac Lab articulation) tracks joint targets at 200 Hz</li>
         <li><strong>PhysX Simulation</strong> steps physics, returns new state</li>
         <li><strong>Reward/Termination</strong> computed: tracking rewards (exp kernels), orientation, air-time, penalties</li>
       </ol>
       <div class="admonition">
-        <div class="admonition-title">ðŸ’¡ Key Point</div>
+        <div class="admonition-title">💡 Key Point</div>
         <p>The policy outputs <strong>joint position targets</strong>, not torques directly. A PD controller (stiffness/damping from URDF/actuator config) converts targets to torques. This is standard for Isaac Lab locomotion tasks.</p>
       </div>
     </section>
 
     <section>
-      <h2>ðŸ’» Compute Configuration</h2>
+      <h2>💻 Compute Configuration</h2>
       <div class="specs-grid compact">
         <div class="spec-card"><div class="label">CPU</div><div class="value">i7-9700 (8C/8T, 3.0 GHz)</div></div>
         <div class="spec-card"><div class="label">GPU</div><div class="value">RTX 3080 (10 GB VRAM)</div></div>
@@ -180,7 +182,7 @@
     </section>
 
     <section>
-      <h2>ðŸ“¦ Software Stack</h2>
+      <h2>📦 Software Stack</h2>
       <div class="specs-grid compact">
         <div class="spec-card"><div class="label">Isaac Lab</div><div class="value">v3.0.0<div class="version-footnote">0e073af</div></div></div>
         <div class="spec-card"><div class="label">Isaac Sim</div><div class="value">6.2.0.0</div></div>
@@ -195,13 +197,13 @@
     </section>
 
     <section>
-      <h2>ðŸ“Š Training Configuration (Planned)</h2>
+      <h2>📊 Training Configuration (Planned)</h2>
       <ul>
         <li><strong>Algorithm:</strong> PPO (RSL-RL)</li>
-        <li><strong>Policy Network:</strong> MLP [256, 128, 128] â†’ Gaussian (actor) / MLP [256, 128, 128] (critic)</li>
+        <li><strong>Policy Network:</strong> MLP [256, 128, 128] → Gaussian (actor) / MLP [256, 128, 128] (critic)</li>
         <li><strong>Learning Rate:</strong> 1e-3 (adaptive schedule, desired KL=0.01)</li>
         <li><strong>Horizon:</strong> 24 steps/env, 5 epochs, 4 minibatches</li>
-        <li><strong>Discount:</strong> Î³=0.99, Î»=0.95</li>
+        <li><strong>Discount:</strong> γ=0.99, λ=0.95</li>
         <li><strong>Entropy Coef:</strong> 0.008</li>
         <li><strong>Velocity Curriculum:</strong> Original <code>lin_vel_x=(0.0, 1.0)</code> mixed with extended <code>(0.0, 3.0)</code> to retain walking skill</li>
         <li><strong>Checkpoint:</strong> <code>model_&lt;N&gt;.pt</code> saved every 50 iterations to <code>logs/rsl_rl/g1_flat/</code></li>
@@ -209,19 +211,19 @@
     </section>
 
     <section>
-      <h2>ðŸš€ Current Status</h2>
+      <h2>🚀 Current Status</h2>
       <div class="specs-grid">
-        <div class="spec-card"><div class="label">Windows Setup</div><div class="value"><span class="status-badge status-complete">âœ… Complete</span></div></div>
-        <div class="spec-card"><div class="label">Isaac Lab Install</div><div class="value"><span class="status-badge status-complete">âœ… Complete</span></div></div>
-        <div class="spec-card"><div class="label">Baseline Eval</div><div class="value"><span class="status-badge status-complete">âœ… Complete (200 iters)</span></div></div>
-        <div class="spec-card"><div class="label">Fine-Tuning</div><div class="value"><span class="status-badge status-complete">âœ… Complete (29 min)</span></div></div>
-        <div class="spec-card"><div class="label">Post-Train Eval</div><div class="value"><span class="status-badge status-complete">âœ… Complete</span></div></div>
-        <div class="spec-card"><div class="label">Comparison Video</div><div class="value"><span class="status-badge status-complete">âœ… Complete</span></div></div>
+        <div class="spec-card"><div class="label">Windows Setup</div><div class="value"><span class="status-badge status-complete">✅ Complete</span></div></div>
+        <div class="spec-card"><div class="label">Isaac Lab Install</div><div class="value"><span class="status-badge status-complete">✅ Complete</span></div></div>
+        <div class="spec-card"><div class="label">Baseline Eval</div><div class="value"><span class="status-badge status-complete">✅ Complete (200 iters)</span></div></div>
+        <div class="spec-card"><div class="label">Fine-Tuning</div><div class="value"><span class="status-badge status-complete">✅ Complete (29 min)</span></div></div>
+        <div class="spec-card"><div class="label">Post-Train Eval</div><div class="value"><span class="status-badge status-complete">✅ Complete</span></div></div>
+        <div class="spec-card"><div class="label">Comparison Video</div><div class="value"><span class="status-badge status-complete">✅ Complete</span></div></div>
       </div>
     </section>
 
     <section>
-      <h2>ðŸ“ Notes & Recommendations</h2>
+      <h2> Notes & Recommendations</h2>
       <h3>For Reproduction</h3>
       <ul>
         <li>Enable Windows long paths: <code>LongPathsEnabled=1</code> (registry)</li>
@@ -229,15 +231,15 @@
         <li>Set <code>OMNI_KIT_ACCEPT_EULA=YES</code> and <code>GIT_PYTHON_GIT_EXECUTABLE</code> for headless runs</li>
         <li>Pretrained checkpoint: <code>--checkpoint pretrained</code> resolves to <code>.pretrained_checkpoints/rsl_rl/Isaac-Velocity-Flat-G1_physx_none_rsl_rl.pt</code></li>
       </ul>
-      <h3>âš ï¸ Pretrained Checkpoint Issue</h3>
+      <h3>⚠ Pretrained Checkpoint Issue</h3>
       <p>The baseline evaluation with <code>--checkpoint pretrained</code> hung for 8+ hours at "Loading policy...". The S3 URL <code>Isaac-Velocity-Flat-G1_physx_none_rsl_rl.pt</code> appears to be unavailable or download times out.</p>
       <p><strong>Workaround:</strong> Train from scratch (skip pretrained) using the same task config. The G1 flat task trains quickly (1500 iterations default). Then use the trained checkpoint for "before" comparison (train a short baseline first, then extend velocity range for "after").</p>
       <h3>Known Risks</h3>
       <ul>
-        <li><strong>10 GB VRAM</strong> â€” may hit OOM during training; reduce <code>num_envs</code> or use gradient accumulation</li>
-        <li><strong>Pretrained checkpoint availability</strong> â€” <code>physx_none</code> variant may not exist on NVIDIA's S3; verify during baseline eval</li>
-        <li><strong>Long path DLL errors</strong> â€” Kit extension cache paths can exceed 260 chars even with registry fix; consider shorter install path</li>
-        <li><strong>Physics backend selection</strong> â€” <code>physics=physx</code> auto-resolves to OvPhysX (headless) or Isaac Sim PhysX (with Kit/visualizer)</li>
+        <li><strong>10 GB VRAM</strong> — may hit OOM during training; reduce <code>num_envs</code> or use gradient accumulation</li>
+        <li><strong>Pretrained checkpoint availability</strong> — <code>physx_none</code> variant may not exist on NVIDIA's S3; verify during baseline eval</li>
+        <li><strong>Long path DLL errors</strong> — Kit extension cache paths can exceed 260 chars even with registry fix; consider shorter install path</li>
+        <li><strong>Physics backend selection</strong> — <code>physics=physx</code> auto-resolves to OvPhysX (headless) or Isaac Sim PhysX (with Kit/visualizer)</li>
       </ul>
       <h3>Next Steps After Baseline</h3>
       <ol>
@@ -250,45 +252,47 @@
     </section>
 
     <section id="real-robot-deploy">
-      <h2>ðŸ¤– Deploy to Real Unitree G1 Robot</h2>
-      <p>This section outlines the full pipeline from trained policy to real robot deployment.</      <h3>ðŸ“¦ Hardware Requirements</h3>
+      <h2>🤖 Deploy to Real Unitree G1 Robot</h2>
+      <p>This section outlines the full pipeline from trained policy to real robot deployment.</p>
+
+      <h3>📦 Hardware Requirements</h3>
       <div class="specs-grid">
         <div class="spec-card"><div class="label">Robot</div><div class="value">Unitree G1 (EDU or standard)</div></div>
         <div class="spec-card"><div class="label">Onboard Compute</div><div class="value">Jetson Orin NX 16GB / AGX Orin 64GB (Unitree default)</div></div>
         <div class="spec-card"><div class="label">IMU</div><div class="value">Built-in (VectorNav VN-100 or similar)</div></div>
         <div class="spec-card"><div class="label">Joint Encoders</div><div class="value">Built-in (37 joints, absolute/relative)</div></div>
-        <div class="spec-card"><div class="label">LiDAR</div><div class="value">Livox Mid-360 / Hesai XT16 â€” terrain mapping, obstacle avoidance</div></div>
-        <div class="spec-card"><div class="label">Camera</div><div class="value">Intel RealSense D455 / Orbbec Gemini â€” visual nav, object detection</div></div>
+        <div class="spec-card"><div class="label">LiDAR</div><div class="value">Livox Mid-360 / Hesai XT16 — terrain mapping, obstacle avoidance</div></div>
+        <div class="spec-card"><div class="label">Camera</div><div class="value">Intel RealSense D455 / Orbbec Gemini — visual nav, object detection</div></div>
         <div class="spec-card"><div class="label">Wireless</div><div class="value">WiFi 6 / 5G for telemetry & commands</div></div>
         <div class="spec-card"><div class="label">Emergency Stop</div><div class="value">Hardware E-stop (mandatory)</div></div>
       </div>
 
-      <h3>ðŸ” Sensor Roles: LiDAR vs Camera</h3>
+      <h3> Sensor Roles: LiDAR vs Camera</h3>
       <div class="specs-grid">
-        <div class="spec-card"><div class="label">LiDAR</div><div class="value">3D point cloud â†’ terrain map, obstacle detection, cliff/edge detection, SLAM localization</div></div>
-        <div class="spec-card"><div class="label">Camera (RGB-D)</div><div class="value">Semantic perception â†’ object detection, door/sign recognition, visual servoing, human interaction</div></div>
+        <div class="spec-card"><div class="label">LiDAR</div><div class="value">3D point cloud → terrain map, obstacle detection, cliff/edge detection, SLAM localization</div></div>
+        <div class="spec-card"><div class="label">Camera (RGB-D)</div><div class="value">Semantic perception → object detection, door/sign recognition, visual servoing, human interaction</div></div>
       </div>
       <h4>When Do You Need Each?</h4>
       <table style="width:100%; border-collapse:collapse; margin:12px 0; font-size:0.9rem;">
         <thead><tr style="background:#f0f0f0;"><th style="padding:8px; border:1px solid #ddd;">Scenario</th><th style="padding:8px; border:1px solid #ddd;">LiDAR</th><th style="padding:8px; border:1px solid #ddd;">Camera</th></tr></thead>
         <tbody>
-          <tr><td style="padding:8px; border:1px solid #ddd;">Flat lab floor, joystick</td><td style="padding:8px; border:1px solid #ddd;">âŒ</td><td style="padding:8px; border:1px solid #ddd;">âŒ</td></tr>
-          <tr><td style="padding:8px; border:1px solid #ddd;">Office with chairs/cables</td><td style="padding:8px; border:1px solid #ddd;">âœ…</td><td style="padding:8px; border:1px solid #ddd;">âœ…</td></tr>
-          <tr><td style="padding:8px; border:1px solid #ddd;">Outdoor / rough terrain</td><td style="padding:8px; border:1px solid #ddd;">âœ… Required</td><td style="padding:8px; border:1px solid #ddd;">âœ… Helpful</td></tr>
-          <tr><td style="padding:8px; border:1px solid #ddd;">Autonomous nav (no joystick)</td><td style="padding:8px; border:1px solid #ddd;">âœ… Required</td><td style="padding:8px; border:1px solid #ddd;">âœ… Required</td></tr>
+          <tr><td style="padding:8px; border:1px solid #ddd;">Flat lab floor, joystick</td><td style="padding:8px; border:1px solid #ddd;">Not needed</td><td style="padding:8px; border:1px solid #ddd;">Not needed</td></tr>
+          <tr><td style="padding:8px; border:1px solid #ddd;">Office with chairs/cables</td><td style="padding:8px; border:1px solid #ddd;">✅</td><td style="padding:8px; border:1px solid #ddd;">✅</td></tr>
+          <tr><td style="padding:8px; border:1px solid #ddd;">Outdoor / rough terrain</td><td style="padding:8px; border:1px solid #ddd;">✅ Required</td><td style="padding:8px; border:1px solid #ddd;">✅ Helpful</td></tr>
+          <tr><td style="padding:8px; border:1px solid #ddd;">Autonomous nav (no joystick)</td><td style="padding:8px; border:1px solid #ddd;">✅ Required</td><td style="padding:8px; border:1px solid #ddd;">✅ Required</td></tr>
         </tbody>
       </table>
       <p><strong>Note:</strong> Your current flat policy is blind (no LiDAR/camera input). Add sensors when task demands it; retrain with sensor inputs for rough terrain.</p>
 
-      <h3>ðŸ—ï¸ Control Architecture</h3>
+      <h3> Control Architecture</h3>
       <ol>
-        <li><strong>Low-Level Controller</strong> (Unitree SDK) â€” Runs on G1's onboard MCU, handles joint PD control at 1-2 kHz</li>
-        <li><strong>High-Level Policy</strong> (Your trained model) â€” Runs on Jetson Orin, outputs joint position targets at 50 Hz</li>
-        <li><strong>State Estimator</strong> â€” Fuses IMU + joint encoders + optional LiDAR for base lin/ang vel, gravity vector</li>
-        <li><strong>Command Interface</strong> â€” ROS 2 / Unitree SDK bridge for velocity commands</li>
+        <li><strong>Low-Level Controller</strong> (Unitree SDK) — Runs on G1's onboard MCU, handles joint PD control at 1-2 kHz</li>
+        <li><strong>High-Level Policy</strong> (Your trained model) — Runs on Jetson Orin, outputs joint position targets at 50 Hz</li>
+        <li><strong>State Estimator</strong> — Fuses IMU + joint encoders + optional LiDAR for base lin/ang vel, gravity vector</li>
+        <li><strong>Command Interface</strong> — ROS 2 / Unitree SDK bridge for velocity commands</li>
       </ol>
 
-      <h3>ðŸ“¤ Model Deployment (Sim â†’ Real)</h3>
+      <h3>📤 Model Deployment (Sim → Real)</h3>
       <pre style="background:#1a1a2e; color:#e8e8e8; padding:16px; border-radius:8px; overflow-x:auto; font-size:0.85rem;">
 # 1. Export policy to ONNX (from training)
 python -m isaaclab play --task Isaac-Velocity-Flat-G1 --checkpoint model_1698.pt --export_policy onnx
@@ -304,18 +308,18 @@ action = session.run(None, {"obs": obs[None, :]})[0]
 send_to_low_level_controller(action)
       </pre>
 
-      <h3>â˜ï¸ Checkpoint Portability</h3>
-      <p>Checkpoints hosted on <a href="https://huggingface.co/DuongPhanHoai/g1-walking-policy" target="_blank" class="highlight-link">Hugging Face Hub</a> â€” one command download on any machine: <code>hf_hub_download("DuongPhanHoai/g1-walking-policy", "model_1698.pt")</code></p>
+      <h3> Checkpoint Portability</h3>
+      <p>Checkpoints hosted on <a href="https://huggingface.co/DuongPhanHoai/g1-walking-policy" target="_blank" class="highlight-link">Hugging Face Hub</a> — one command download on any machine: <code>hf_hub_download("DuongPhanHoai/g1-walking-policy", "model_1698.pt")</code></p>
 
-      <h3>ðŸŽ® Command Interface (How to Give Commands)</h3>
+      <h3>🎮 Command Interface (How to Give Commands)</h3>
       <div class="specs-grid">
-        <div class="spec-card"><div class="label">Joystick / Gamepad</div><div class="value">PS4/PS5 controller via Bluetooth â†’ ROS 2 joy_node â†’ /cmd_vel</div></div>
-        <div class="spec-card"><div class="label">Keyboard (dev)</div><div class="value">WASD keys â†’ custom teleop node â†’ /cmd_vel</div></div>
+        <div class="spec-card"><div class="label">Joystick / Gamepad</div><div class="value">PS4/PS5 controller via Bluetooth → ROS 2 joy_node → /cmd_vel</div></div>
+        <div class="spec-card"><div class="label">Keyboard (dev)</div><div class="value">WASD keys → custom teleop node → /cmd_vel</div></div>
         <div class="spec-card"><div class="label">ROS 2 Topic</div><div class="value"><code>geometry_msgs/Twist</code> on <code>/cmd_vel</code> (lin_vel_x, ang_vel_z)</div></div>
         <div class="spec-card"><div class="label">Python API</div><div class="value">Custom script sending velocity targets via Unitree SDK / ROS 2</div></div>
       </div>
 
-      <h3>âš™ï¸ Software Stack on Robot</h3>
+      <h3>⚙ Software Stack on Robot</h3>
       <ul>
         <li><strong>OS:</strong> Ubuntu 22.04 (Unitree default) or 20.04</li>
         <li><strong>ROS 2:</strong> Humble (recommended) or Foxy</li>
@@ -324,7 +328,7 @@ send_to_low_level_controller(action)
         <li><strong>Isaac Lab sim2real utils:</strong> <code>isaaclab_sim2real</code> helpers</li>
       </ul>
 
-      <h3>ðŸ”„ Sim2Real Gaps to Address</h3>
+      <h3>🔄 Sim2Real Gaps to Address</h3>
       <ul>
         <li><strong>Dynamics mismatch:</strong> Add domain randomization (mass, friction, motor strength) during training</li>
         <li><strong>Latency:</strong> Policy runs at 50 Hz; ensure inference + communication < 20 ms</li>
@@ -333,60 +337,36 @@ send_to_low_level_controller(action)
         <li><strong>Foot contact:</strong> Sim has perfect contact; real needs force-torque or contact detection</li>
       </ul>
 
-      <h3>ðŸ›¡ï¸ Safety Checklist (Before First Run)</h3>
+      <h3>🛡 Safety Checklist (Before First Run)</h3>
       <ul>
-        <li>â˜ Hardware E-stop tested and accessible</li>
-        <li>â˜ Software watchdog (policy heartbeat > 100 ms â†’ zero command)</li>
-        <li>â˜ Joint position limits enforced in low-level controller</li>
-        <li>â˜ Velocity command limits (max 1.5 m/s initially)</li>
-        <li>â˜ Fall detection â†’ immediate motor damping</li>
-        <li>â˜ Test in controlled environment (foam mats, tether)</li>
+        <li>☐ Hardware E-stop tested and accessible</li>
+        <li>☐ Software watchdog (policy heartbeat &gt; 100 ms → zero command)</li>
+        <li>☐ Joint position limits enforced in low-level controller</li>
+        <li>☐ Velocity command limits (max 1.5 m/s initially)</li>
+        <li>☐ Fall detection → immediate motor damping</li>
+        <li>☐ Test in controlled environment (foam mats, tether)</li>
       </ul>
 
-      <h3>ðŸ’° Estimated Cost (USD)</h3>
-      <div class="specs-grid">
-        <div class="spec-card"><div class="label">Unitree G1 EDU</div><div class="value">~$16,000 - $20,000</div></div>
-        <div class="spec-card"><div class="label">Jetson Orin (if not included)</div><div class="value">~$800 - $2,000</div></div>
-        <div class="spec-card"><div class="label">LiDAR (optional)</div><div class="value">~$1,000 - $2,500</div></div>
-        <div class="spec-card"><div class="label">Camera (optional)</div><div class="value">~$200 - $500</div></div>
-        <div class="spec-card"><div class="label">E-stop + wiring</div><div class="value">~$100 - $300</div></div>
-        <div class="spec-card"><div class="label">Total (base)</div><div class="value">~$17,000+</div></div>
-      </div>
+      <h3>Estimated Cost (USD)</h3>
+      <p>G1 EDU: ~$16K&ndash;$20K; optional compute and sensors vary.</p>
 
-      <h3>ðŸš€ Quick Start Checklist</h3>
+      <h3>🚀 Quick Start Checklist</h3>
       <ol>
         <li>Buy G1 EDU + Jetson Orin (or use onboard)</li>
         <li>Install Ubuntu 22.04 + ROS 2 Humble + Unitree SDK</li>
         <li>Export ONNX from trained checkpoint (see above)</li>
-        <li>Write minimal inference loop (50 Hz, observation â†’ action)</li>
+        <li>Write minimal inference loop (50 Hz, observation → action)</li>
         <li>Test in simulation with domain randomization first</li>
         <li>Deploy to robot, test with E-stop in hand</li>
         <li>Gradually increase velocity commands</li>
       </ol>
     </section>
 
-    >
-
     <footer>
-      <p>G1 Fine-Tuning Experiment Â· Isaac Lab 3.0 Â· Windows Native</p>
+      <p>G1 Fine-Tuning Experiment · Isaac Lab 3.0 · Windows Native</p>
       <p>See <a href="PROGRESSHISTORY.md">PROGRESSHISTORY.md</a> for detailed execution log</p>
     </footer>
   </div>
 
-  <script>
-    // Check for video file and update UI when available
-    const video = document.getElementById('comparisonVideo');
-    const placeholder = document.getElementById('videoPlaceholder');
-    
-    // In practice, you'd set video.src = 'g1_before_after.mp4' when file exists
-    // and swap placeholder for video element
-    function checkVideo() {
-      // Placeholder - replace with actual video path when generated
-      // video.src = 'g1_before_after.mp4';
-      // video.style.display = 'block';
-      // placeholder.style.display = 'none';
-    }
-    checkVideo();
-  </script>
 </body>
 </html>
